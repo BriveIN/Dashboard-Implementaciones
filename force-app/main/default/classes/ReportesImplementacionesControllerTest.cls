@@ -112,17 +112,19 @@ private class ReportesImplementacionesControllerTest {
         System.assertEquals('Por fecha creación', r.hojas[0].nombre);
 
         List<String> principal = encabezados(r.hojas[0]);
-        System.assertEquals(21, principal.size());
+        System.assertEquals(22, principal.size());
         System.assertEquals('Implementación: Id.', principal[0]);
         System.assertEquals('Responsable de la Implementación', principal[4], 'los datos de identificación van primero');
         System.assertEquals('Etapa del Proyecto/Implementacion', principal[6]);
         System.assertEquals('Implementación: Fecha de creación', principal[7]);
         System.assertEquals('Fecha Inicio Implementación', principal[8]);
         System.assertEquals('Fecha estimada fin implementación/proyecto', principal[9], 'después de la fecha de inicio');
-        System.assertEquals('Fecha Sesión Final Cliente', principal[10]);
-        System.assert(!principal.contains('Fecha Fin de implementación'));
-        System.assertEquals('Encuesta de Satisfacción Enviada', principal[18]);
-        System.assertEquals('Comentarios Sesión final', principal[20]);
+        System.assertEquals('Fecha fin', principal[10]);
+        System.assertEquals('Fecha Sesión Final Cliente', principal[11]);
+        System.assertEquals('Encuesta de Satisfacción Enviada', principal[19]);
+        System.assertEquals('Comentarios Sesión final', principal[21]);
+        // la fecha fin del registro A (Fecha_Fin_de_Implementaci_n__c = 12-jul-2026) sale en su fila
+        System.assertEquals('2026-07-12', r.hojas[0].filas[0][10]);
 
     }
 
@@ -208,10 +210,10 @@ private class ReportesImplementacionesControllerTest {
         System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
         System.assertEquals('Fecha de creación', r.hojas[0].nombre);
         List<String> e = encabezados(r.hojas[0]);
-        System.assertEquals(21, e.size());
+        System.assertEquals(22, e.size());
         System.assertEquals('Fecha estimada fin implementación/proyecto', e[9]);
-        System.assert(!e.contains('Fecha Fin de Implementación'));
-        System.assertEquals('Encuesta de Satisfacción enviada', e[18]);
+        System.assertEquals('Fecha fin', e[10]);
+        System.assertEquals('Encuesta de Satisfacción enviada', e[19]);
         System.assertEquals(new List<String>{ id15(CUENTA, 'Proyecto', Datetime.newInstanceGmt(2026, 8, 15, 18, 0, 0)) }, ids(r.hojas[0]));
     }
 

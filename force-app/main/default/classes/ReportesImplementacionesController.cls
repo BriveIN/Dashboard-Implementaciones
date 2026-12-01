@@ -64,12 +64,12 @@ public with sharing class ReportesImplementacionesController {
 
     // ---------- columnas ----------
 
-    // tipo: id | texto | etiqueta (picklist, toLabel) | multi | fechaHora | fecha | numero | bool
+    // tipo: id | texto | etiqueta (picklist, toLabel) | multi | fechaHora | fecha | fechaFin | numero | bool
     class Col {
         String encabezado; String api; String tipo;
         Col(String encabezado, String api, String tipo) { this.encabezado = encabezado; this.api = api; this.tipo = tipo; }
         String tipoHoja() {
-            return tipo == 'fecha' || tipo == 'fechaHora' ? 'fecha' : tipo == 'numero' ? 'numero' : 'texto';
+            return tipo == 'fecha' || tipo == 'fechaHora' || tipo == 'fechaFin' ? 'fecha' : tipo == 'numero' ? 'numero' : 'texto';
         }
     }
     class DefHoja {
@@ -92,6 +92,7 @@ public with sharing class ReportesImplementacionesController {
             c('Implementación: Fecha de creación', 'CreatedDate', 'fechaHora'),
             c('Fecha Inicio Implementación', 'Fecha_Inicio_Implementaci_n__c', 'fecha'),
             c('Fecha estimada fin implementación/proyecto', 'Fecha_Acordada_Final_Config__c', 'fecha'),
+            c('Fecha fin', 'Fecha_Fin_de_Implementaci_n__c', 'fechaFin'),
             c('Fecha Sesión Final Cliente', 'Fecha_Sesion_Final_Cliente__c', 'fecha'),
             c('Fecha Envío Acta de Entrega', 'Fecha_Envio_Acta_Entrega__c', 'fecha'),
             c('Fecha Recibo VoBo Cliente', 'Fecha_Recibo_VoBo_Cliente__c', 'fecha'),
@@ -261,6 +262,11 @@ public with sharing class ReportesImplementacionesController {
     }
 
     static Object valor(Delivery_y_Desarrollo__c r, Col col) {
+        // Fecha fin: la misma regla del panel (la capturada o, si falta en un registro finalizado, el día en que se finalizó)
+        if (col.tipo == 'fechaFin') {
+            Date fin = finPorRegistro.get(r.Id);
+            return fin == null ? '' : (Object) String.valueOf(fin);
+        }
         Object v = r.get(col.api);
         // Aura descarta los null dentro de una lista y recorre las celdas siguientes: una celda vacía viaja como ''
         if (v == null) return '';
@@ -306,6 +312,10 @@ public with sharing class ReportesImplementacionesController {
         return (List<Delivery_y_Desarrollo__c>) Database.queryWithBinds(consulta, binds, AccessLevel.USER_MODE);
     }
 
+    // fecha de fin (regla del panel) de los registros evaluados en idsConFinEnRango; la columna "Fecha fin" la lee de aquí porque
+    // la consulta del reporte trae la etapa como etiqueta (toLabel) y fechaFin() necesita el valor de API
+    static Map<Id, Date> finPorRegistro = new Map<Id, Date>();
+
     /** Ids de los registros (con los filtros del panel) cuya fecha de fin cae en [desde, hasta]. */
     @TestVisible static Set<Id> idsConFinEnRango(Filtros f, String tipo, Date desde, Date hasta) {
         Map<String, Object> binds = new Map<String, Object>{ 'tipo' => tipo };
@@ -315,6 +325,7 @@ public with sharing class ReportesImplementacionesController {
                 'SELECT Id, Etapa_del_Proyecto__c, Fecha_Fin_de_Implementaci_n__c, Fecha_de_Estatus__c FROM Delivery_y_Desarrollo__c' + donde,
                 binds, AccessLevel.USER_MODE)) {
             Date fin = ImplementacionesPanelV2Controller.fechaFin(r);
+            finPorRegistro.put(r.Id, fin);
             if (fin != null && fin >= desde && fin <= hasta) salida.add(r.Id);
         }
         return salida;
