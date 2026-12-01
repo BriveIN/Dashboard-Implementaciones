@@ -3,10 +3,6 @@
     <label>Elaboración de Data Explorer / PPT / Das</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Análisis</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Elaboración de Data Explorer / PPT / Dashboard</value>
     </values>
@@ -15,24 +11,12 @@
         <value xsi:type="xsd:string">Ambos</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Entorno+,Entorno+ Clima,Entorno+ NOM035,Entorno+ Clima y NOM035,Exprésate24h,Evou</value>
-    </values>
-    <values>
-        <field>Checkbox__c</field>
-        <value xsi:type="xsd:string">Elaboracion_ppt_o_Data_explorer__c</value>
-    </values>
-    <values>
-        <field>Campos_Inicio__c</field>
-        <value xsi:type="xsd:string">Fecha_Elaboraci_n_DE_o_PPT__c</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé</value>
     </values>
     <values>
         <field>Campo_Duracion__c</field>
         <value xsi:type="xsd:string">Duraci_n_Elaboraci_n_DE_o_PPT__c</value>
-    </values>
-    <values>
-        <field>Tipo_Estatus__c</field>
-        <value xsi:type="xsd:string">SeCompleto</value>
     </values>
     <values>
         <field>Campo_Estatus__c</field>
@@ -43,11 +27,51 @@
         <value xsi:type="xsd:string">Comentarios_Elaboracion_DE_o_PPT__c</value>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé</value>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Inicio__c</field>
+        <value xsi:type="xsd:string">Fecha_Elaboraci_n_DE_o_PPT__c</value>
+    </values>
+    <values>
+        <field>Checkbox__c</field>
+        <value xsi:type="xsd:string">Elaboracion_ppt_o_Data_explorer__c</value>
+    </values>
+    <values>
+        <field>Duracion_Fija__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Análisis</value>
+    </values>
+    <values>
+        <field>Nota__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Orden__c</field>
-        <value xsi:type="xsd:double">28</value>
+        <value xsi:type="xsd:double">28.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Entorno+,Entorno+ Clima,Entorno+ NOM035,Entorno+ Clima y NOM035,Exprésate24h,Evou</value>
+    </values>
+    <values>
+        <field>Tipo_Estatus__c</field>
+        <value xsi:type="xsd:string">SeCompleto</value>
+    </values>
+    <values>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

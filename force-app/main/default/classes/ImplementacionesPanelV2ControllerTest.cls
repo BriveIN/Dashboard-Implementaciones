@@ -163,4 +163,71 @@ private class ImplementacionesPanelV2ControllerTest {
         System.assertEquals(creadoDesdeCorte, !ImplementacionesPanelV2Controller.obtenerDashboard(false, true).isEmpty(),
             'con el interruptor solo entra lo creado desde el corte');
     }
+
+    // ---------- registros mal creados ----------
+
+    // argumentos: casillaSi, ganada, confirma, tieneProducto, antes de la liberación, con responsable
+    static String clave(List<String> d) {
+        return d == null ? 'ok' : d[0] + '-' + d[1];
+    }
+
+    @IsTest
+    static void malCreadaSinProductoSigueLaJerarquiaDeLosReportes() {
+        System.assertEquals('sinProducto-1', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(false, true, false, false, true, true)), 'casilla no marcada gana');
+        System.assertEquals('sinProducto-3', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, false, false, false, true, true)), 'anterior a la liberación');
+        System.assertEquals('sinProducto-4', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, false, false, false, false, true)), 'oportunidad no ganada');
+        System.assertEquals('sinProducto-5', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, false, false, false, false)), 'sin responsable');
+        System.assertEquals('sinProducto-6', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, false, false, false, true)), 'con responsable');
+    }
+
+    @IsTest
+    static void malCreadaPorAsignarResponsableYCumplimiento() {
+        System.assertEquals('sinResponsable-1', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(false, true, false, true, false, false)));
+        System.assertEquals('sinResponsable-3', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, false, false, true, false, false)));
+        System.assertEquals('sinResponsable-4', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, false, true, false, false)));
+        // "Confirma sin productos" no cuenta como producto: sigue siendo "sin producto" (los reportes piden validarlo con el asesor)
+        System.assertEquals('sinProducto-5', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, true, false, false, false)));
+        System.assertEquals('ok', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, false, true, false, true)), 'producto y responsable');
+        System.assertEquals('sinProducto-6', clave(ImplementacionesPanelV2Controller.clasificarMalCreada(true, true, true, false, false, true)), 'confirma sin productos no sustituye al producto');
+    }
+
+    @IsTest
+    static void malCreadaMarcaSiTambienLeFaltaElResponsable() {
+        Opportunity ganada = new Opportunity(StageName = 'Ganado', Lleva_implementaci_n_o_proyecto__c = 'Si');
+        Delivery_y_Desarrollo__c sinNada = new Delivery_y_Desarrollo__c(Name = 'Sin nada', Oportunidad__r = ganada);
+        ImplementacionesPanelV2Controller.MalCreada ambos = ImplementacionesPanelV2Controller.armarMalCreada(sinNada, false);
+        System.assertEquals(ImplementacionesPanelV2Controller.SIN_PRODUCTO, ambos.categoria);
+        System.assertEquals(true, ambos.sinResponsable, 'Sin producto y sin responsable a la vez');
+        Delivery_y_Desarrollo__c conResponsable = new Delivery_y_Desarrollo__c(Name = 'Con responsable',
+            Responsable_de_la_Implementaci_n__c = 'Alguien', Oportunidad__r = ganada);
+        ImplementacionesPanelV2Controller.MalCreada soloProducto = ImplementacionesPanelV2Controller.armarMalCreada(conResponsable, false);
+        System.assertEquals(false, soloProducto.sinResponsable);
+    }
+
+    @IsTest
+    static void obtenerMalCreadasTraeLasQueNoCumplen() {
+        Test.startTest();
+        List<ImplementacionesPanelV2Controller.MalCreada> malas = ImplementacionesPanelV2Controller.obtenerMalCreadas();
+        Test.stopTest();
+        // las de prueba cuelgan de una oportunidad abierta (no Ganada) y sin productos
+        System.assert(!malas.isEmpty(), 'Los registros de prueba no cumplen las reglas');
+        for (ImplementacionesPanelV2Controller.MalCreada m : malas) {
+            System.assertEquals(ImplementacionesPanelV2Controller.SIN_PRODUCTO, m.categoria);
+            System.assertNotEquals(null, m.codigo);
+            System.assertEquals(false, m.tieneProducto);
+            System.assertEquals('Demostrar valor', m.etapaOportunidad);
+        }
+    }
+
+    @IsTest
+    static void la_fecha_de_fin_cae_en_el_dia_de_finalizacion_si_falta() {
+        Delivery_y_Desarrollo__c r = new Delivery_y_Desarrollo__c(Etapa_del_Proyecto__c = 'Implementación Finalizada',
+            Fecha_de_Estatus__c = Datetime.newInstanceGmt(2026, 11, 3, 4, 30, 0));
+        System.assertEquals(Date.newInstance(2026, 11, 2), ImplementacionesPanelV2Controller.fechaFin(r), 'hora de México, no GMT');
+        r.Fecha_Fin_de_Implementaci_n__c = Date.newInstance(2026, 10, 2);
+        System.assertEquals(Date.newInstance(2026, 10, 2), ImplementacionesPanelV2Controller.fechaFin(r), 'la fecha capturada manda');
+        r.Fecha_Fin_de_Implementaci_n__c = null;
+        r.Etapa_del_Proyecto__c = 'Entrega Final';
+        System.assertEquals(null, ImplementacionesPanelV2Controller.fechaFin(r), 'sin finalizar no hay fecha de fin');
+    }
 }

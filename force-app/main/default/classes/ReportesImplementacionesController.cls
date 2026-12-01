@@ -4,11 +4,15 @@
  *   getReporteImplementaciones  -> Reporte 1: Tipo de Ejecución = Implementación; hoja "Por fecha creación"
  *   getReporteProyectos         -> Reporte 2: Tipo de Ejecución = Proyecto; hoja "Fecha de creación"
  *
- * El rango de fechas se aplica SIEMPRE a la fecha de finalización (Fecha_Fin_de_Implementaci_n__c, un campo de fecha, inclusivo);
- * lo que no tiene fecha de finalización no sale en el reporte. Las columnas salen en el
+ * El rango de fechas (inclusivo) se aplica SIEMPRE a la fecha de fin, la misma regla del panel (ImplementacionesPanelV2Controller.fechaFin):
+ * Fecha_Fin_de_Implementaci_n__c y, si falta en un registro ya finalizado, el día en que se marcó finalizado. Lo que no tiene
+ * fecha de fin y no está finalizado no sale en el reporte. Las columnas salen en el
  * orden y con el texto de la especificación; fórmulas y horas se exportan tal como las guarda Salesforce (no se recalcula).
  * Una consulta por reporte (sin SOQL en ciclos): para soportar miles de filas sin pasar el límite de memoria y de respuesta,
- * la consulta se pagina por llave (fecha de finalización, Id) y el componente pide la siguiente página con el cursor que recibe.
+ * primero se calcula qué registros caen en el rango y después la consulta se pagina por llave (CreatedDate, Id) y el componente pide la siguiente página con el cursor que recibe.
+ *
+ * Cada reporte lleva una segunda hoja, "Encuestas": las encuestas de satisfacción (Encuesta__c) de esos registros, con su estado y
+ * calificación (lo no contestado sale "No contestada") y el promedio de las contestadas por registro.
  *
  * with sharing + WITH USER_MODE: cada usuario exporta solo lo que ya tiene permitido ver.
  */
@@ -17,6 +21,7 @@ public with sharing class ReportesImplementacionesController {
     static final String ZONA = 'America/Mexico_City';
     static final String TIPO_IMPLEMENTACION = 'Implementación';
     static final String TIPO_PROYECTO = 'Proyecto';
+    @TestVisible static final String HOJA_ENCUESTAS = 'Encuestas';
     public static final String SIN_RESPONSABLE = '__sin__';
     @TestVisible static Integer tamanoPagina = 1000;
 
@@ -34,7 +39,7 @@ public with sharing class ReportesImplementacionesController {
         @AuraEnabled public String solucion;        // etiqueta tal como la muestra el panel
         @AuraEnabled public Boolean incluirPruebas;
         @AuraEnabled public List<String> ids;       // filtros que solo el panel conoce (producto, actividades, cambios, horas, área)
-        @AuraEnabled public String cursorFecha;     // página siguiente: última fecha de finalización ('aaaa-mm-dd') y Id de la página anterior
+        @AuraEnabled public String cursorFecha;     // página siguiente: último CreatedDate (GMT) y Id de la página anterior
         @AuraEnabled public String cursorId;
     }
     public class Columna {
@@ -145,7 +150,7 @@ public with sharing class ReportesImplementacionesController {
         try {
             Filtros f = filtros == null ? new Filtros() : filtros;
             Date[] rango = rango(f);
-            List<Delivery_y_Desarrollo__c> registros = consultar(f, tipo, rango[0], rango[1], hojas);
+            List<Delivery_y_Desarrollo__c> registros = consultar(f, tipo, idsConFinEnRango(f, tipo, rango[0], rango[1]), hojas);
 
             Reporte salida = new Reporte();
             salida.desde = String.valueOf(rango[0]);
@@ -156,10 +161,11 @@ public with sharing class ReportesImplementacionesController {
             salida.registros = registros.size();
             if (salida.hayMas) {
                 Delivery_y_Desarrollo__c ultimo = registros[registros.size() - 1];
-                salida.cursorFecha = String.valueOf(ultimo.Fecha_Fin_de_Implementaci_n__c);
+                salida.cursorFecha = ultimo.CreatedDate.formatGmt('yyyy-MM-dd HH:mm:ss');
                 salida.cursorId = ultimo.Id;
             }
             for (DefHoja d : hojas) salida.hojas.add(armarHoja(d, registros));
+            salida.hojas.add(armarEncuestas(registros));
             return salida;
         } catch (Exception e) {
             AuraHandledException ex = new AuraHandledException(e.getMessage());
@@ -185,6 +191,75 @@ public with sharing class ReportesImplementacionesController {
         return h;
     }
 
+    // ---------- hoja de encuestas ----------
+
+    static final List<String> COLUMNAS_ENCUESTAS = new List<String>{
+        'ID Implementación|texto', 'Nombre comercial de la cuenta|texto', 'Implementación: Nombre de la Implementación|texto',
+        'Responsable de la Implementación|texto', 'Solución Adquirida|texto', 'Encuesta|texto', 'Especialista|texto',
+        'Estado de la encuesta|texto', 'Estatus detallado|texto', 'Fecha de envío|fecha', 'Fecha de respuesta|fecha',
+        'Calificación|numero', 'Promedio de calificación|numero'
+    };
+
+    /** Estado simple: lo que no se ha contestado (pendiente, enviada o vencida) sale "No contestada"; las reenviadas, "Reemplazada". */
+    @TestVisible static String estadoEncuesta(String estatus) {
+        if (estatus == 'Contestada') return 'Contestada';
+        if (estatus == 'Reemplazada') return 'Reemplazada';
+        return 'No contestada';
+    }
+
+    /**
+     * Encuestas de satisfacción (Encuesta__c) de los registros de esta página, una fila por encuesta con el ID de su registro y
+     * el promedio de las contestadas. Los registros sin encuestas no salen en esta hoja.
+     */
+    static Hoja armarEncuestas(List<Delivery_y_Desarrollo__c> registros) {
+        Hoja h = new Hoja();
+        h.nombre = HOJA_ENCUESTAS;
+        for (String texto : COLUMNAS_ENCUESTAS) {
+            Columna c = new Columna();
+            c.encabezado = texto.substringBefore('|');
+            c.tipo = texto.substringAfter('|');
+            h.columnas.add(c);
+        }
+        Set<Id> ids = new Map<Id, Delivery_y_Desarrollo__c>(registros).keySet();
+        if (ids.isEmpty()) return h;
+        Map<Id, List<Encuesta__c>> porRegistro = new Map<Id, List<Encuesta__c>>();
+        for (Encuesta__c e : [
+            SELECT Implementacion__c, Definicion__c, Especialista__c, Estatus__c, Estatus_Efectivo__c, Fecha_Envio__c, Fecha_Respuesta__c, Puntaje__c
+            FROM Encuesta__c WHERE Implementacion__c IN :ids WITH USER_MODE ORDER BY CreatedDate ASC, Id ASC
+        ]) {
+            if (!porRegistro.containsKey(e.Implementacion__c)) porRegistro.put(e.Implementacion__c, new List<Encuesta__c>());
+            porRegistro.get(e.Implementacion__c).add(e);
+        }
+        for (Delivery_y_Desarrollo__c r : registros) {
+            List<Encuesta__c> suyas = porRegistro.get(r.Id);
+            if (suyas == null) continue;
+            Decimal suma = 0;
+            Integer n = 0;
+            for (Encuesta__c e : suyas) {
+                if (e.Estatus__c == 'Contestada' && e.Puntaje__c != null) { suma += e.Puntaje__c; n++; }
+            }
+            Object promedio = n == 0 ? '' : (Object) (suma / n).setScale(2);
+            for (Encuesta__c e : suyas) {
+                h.filas.add(new List<Object>{
+                    String.valueOf(r.Id).left(15),
+                    r.Nombre_Comercial_de_la_Cuenta__c == null ? '' : (Object) r.Nombre_Comercial_de_la_Cuenta__c,
+                    r.Name,
+                    r.Responsable_de_la_Implementaci_n__c == null ? '' : (Object) r.Responsable_de_la_Implementaci_n__c,
+                    r.Soluci_n_adquirida__c == null ? '' : (Object) r.Soluci_n_adquirida__c,
+                    e.Definicion__c == null ? '' : (Object) e.Definicion__c,
+                    e.Especialista__c == null ? '' : (Object) e.Especialista__c,
+                    estadoEncuesta(e.Estatus__c),
+                    e.Estatus_Efectivo__c == null ? '' : (Object) e.Estatus_Efectivo__c,
+                    e.Fecha_Envio__c == null ? '' : (Object) e.Fecha_Envio__c.format('yyyy-MM-dd', ZONA),
+                    e.Fecha_Respuesta__c == null ? '' : (Object) e.Fecha_Respuesta__c.format('yyyy-MM-dd', ZONA),
+                    e.Puntaje__c == null || e.Estatus__c != 'Contestada' ? '' : (Object) e.Puntaje__c,
+                    promedio
+                });
+            }
+        }
+        return h;
+    }
+
     static Object valor(Delivery_y_Desarrollo__c r, Col col) {
         Object v = r.get(col.api);
         // Aura descarta los null dentro de una lista y recorre las celdas siguientes: una celda vacía viaja como ''
@@ -203,9 +278,9 @@ public with sharing class ReportesImplementacionesController {
     // ---------- consulta ----------
 
     // una sola consulta con los campos de todas las hojas del reporte
-    static List<Delivery_y_Desarrollo__c> consultar(Filtros f, String tipo, Date desde, Date hasta, List<DefHoja> hojas) {
-        Set<String> campos = new Set<String>{ 'Id', 'CreatedDate', 'Fecha_Fin_de_Implementaci_n__c' };
-        Set<String> yaPedidos = new Set<String>{ 'Id', 'CreatedDate', 'Fecha_Fin_de_Implementaci_n__c' };
+    static List<Delivery_y_Desarrollo__c> consultar(Filtros f, String tipo, Set<Id> idsEnRango, List<DefHoja> hojas) {
+        Set<String> campos = new Set<String>{ 'Id', 'CreatedDate' };
+        Set<String> yaPedidos = new Set<String>{ 'Id', 'CreatedDate' };
         for (DefHoja d : hojas) {
             for (Col col : d.columnas) {
                 if (!yaPedidos.add(col.api)) continue;
@@ -215,21 +290,34 @@ public with sharing class ReportesImplementacionesController {
 
         Map<String, Object> binds = new Map<String, Object>{
             'tipo' => tipo,
-            'desde' => desde,
-            'hasta' => hasta,                               // campo de fecha: el último día entra completo
+            'idsEnRango' => idsEnRango,
             'limite' => tamanoPagina + 1
         };
-        String donde = ' WHERE Tipo_de_Ejecucion__c = :tipo AND Fecha_Fin_de_Implementaci_n__c >= :desde AND Fecha_Fin_de_Implementaci_n__c <= :hasta';
+        String donde = ' WHERE Tipo_de_Ejecucion__c = :tipo AND Id IN :idsEnRango';
         donde += filtrosDelPanel(f, binds);
         if (String.isNotBlank(f.cursorFecha) && String.isNotBlank(f.cursorId)) {
-            binds.put('cursorFecha', Date.valueOf(f.cursorFecha));
+            binds.put('cursorFecha', Datetime.valueOfGmt(f.cursorFecha));
             binds.put('cursorId', (Id) f.cursorId);
-            donde += ' AND (Fecha_Fin_de_Implementaci_n__c > :cursorFecha OR (Fecha_Fin_de_Implementaci_n__c = :cursorFecha AND Id > :cursorId))';
+            donde += ' AND (CreatedDate > :cursorFecha OR (CreatedDate = :cursorFecha AND Id > :cursorId))';
         }
         String consulta = 'SELECT ' + String.join(new List<String>(campos), ', ') + ' FROM Delivery_y_Desarrollo__c' + donde
-            + ' ORDER BY Fecha_Fin_de_Implementaci_n__c ASC, Id ASC LIMIT :limite';
+            + ' ORDER BY CreatedDate ASC, Id ASC LIMIT :limite';
         // AccessLevel.USER_MODE equivale a WITH USER_MODE (no se pueden poner los dos en una consulta dinámica)
         return (List<Delivery_y_Desarrollo__c>) Database.queryWithBinds(consulta, binds, AccessLevel.USER_MODE);
+    }
+
+    /** Ids de los registros (con los filtros del panel) cuya fecha de fin cae en [desde, hasta]. */
+    @TestVisible static Set<Id> idsConFinEnRango(Filtros f, String tipo, Date desde, Date hasta) {
+        Map<String, Object> binds = new Map<String, Object>{ 'tipo' => tipo };
+        String donde = ' WHERE Tipo_de_Ejecucion__c = :tipo' + filtrosDelPanel(f, binds);
+        Set<Id> salida = new Set<Id>();
+        for (Delivery_y_Desarrollo__c r : (List<Delivery_y_Desarrollo__c>) Database.queryWithBinds(
+                'SELECT Id, Etapa_del_Proyecto__c, Fecha_Fin_de_Implementaci_n__c, Fecha_de_Estatus__c FROM Delivery_y_Desarrollo__c' + donde,
+                binds, AccessLevel.USER_MODE)) {
+            Date fin = ImplementacionesPanelV2Controller.fechaFin(r);
+            if (fin != null && fin >= desde && fin <= hasta) salida.add(r.Id);
+        }
+        return salida;
     }
 
     // mismos criterios que pasaFiltros del panel; solo los que existen allí
@@ -288,7 +376,7 @@ public with sharing class ReportesImplementacionesController {
 
     /**
      * Rango [desde, hasta] del reporte. El mes del panel se vuelve rango; sin fechas, desde el corte del panel hasta hoy.
-     * Siempre se aplica a la fecha de finalización: el selector "campo de fecha" del panel no cambia el reporte.
+     * Siempre se aplica a la fecha de fin: el selector "campo de fecha" del panel no cambia el reporte.
      */
     @TestVisible static Date[] rango(Filtros f) {
         Date desde = leerFecha(f.desde);

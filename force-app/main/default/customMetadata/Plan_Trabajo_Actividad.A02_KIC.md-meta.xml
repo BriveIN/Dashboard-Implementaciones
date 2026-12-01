@@ -3,10 +3,6 @@
     <label>Envío y aprobación del plan de trabajo</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Kickoff</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Envío y aprobación del plan de trabajo</value>
     </values>
@@ -15,12 +11,12 @@
         <value xsi:type="xsd:string">Ambos</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Todas</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé + Cliente</value>
     </values>
     <values>
-        <field>Tipo_Estatus__c</field>
-        <value xsi:type="xsd:string">SeCompleto</value>
+        <field>Campo_Duracion__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Campo_Estatus__c</field>
@@ -31,12 +27,24 @@
         <value xsi:type="xsd:string">Evidencia_Plan_de_Trabajo__c</value>
     </values>
     <values>
-        <field>Prefijo_Comentario__c</field>
-        <value xsi:type="xsd:string">Evidencia: </value>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé + Cliente</value>
+        <field>Campos_Inicio__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Checkbox__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Duracion_Fija__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Kickoff</value>
     </values>
     <values>
         <field>Nota__c</field>
@@ -44,6 +52,26 @@
     </values>
     <values>
         <field>Orden__c</field>
-        <value xsi:type="xsd:double">2</value>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:type="xsd:string">Evidencia:</value>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Todas</value>
+    </values>
+    <values>
+        <field>Tipo_Estatus__c</field>
+        <value xsi:type="xsd:string">SeCompleto</value>
+    </values>
+    <values>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

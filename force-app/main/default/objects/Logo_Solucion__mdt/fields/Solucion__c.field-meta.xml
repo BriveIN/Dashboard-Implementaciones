@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Solucion__c</fullName>
     <description>Valor exacto de Solución Adquirida (Soluci_n_adquirida__c) en la Implementación.</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Solución adquirida</label>
     <length>80</length>

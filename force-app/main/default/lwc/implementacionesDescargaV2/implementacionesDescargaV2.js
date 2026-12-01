@@ -28,6 +28,25 @@ const HOJAS = {
     }
   }
 };
+// Hoja "Encuestas" (igual en los dos reportes): ID, cuenta, nombre, responsable, solución, encuesta, especialista, estado, estatus, envío, respuesta, calificación, promedio
+const HOJA_ENCUESTAS = { altoEncabezado: 43.2, anchos: [18, 30, 46, 28, 31, 28, 28, 20, 18, 16, 16, 13, 16] };
+
+// Una fila abre un registro nuevo si cambia el ID (hoja de encuestas); en las demás hojas cada fila es un registro
+function abreGrupo(hoja) {
+  const id = hoja.columnas.findIndex((c) => c.encabezado === "ID Implementación");
+  return (fila, i) => id < 0 || i === 0 || fila[id] !== hoja.filas[i - 1][id];
+}
+
+// Bandas: cada registro alterna blanco / gris (la primera, blanca)
+function bandasDe(hoja) {
+  const abre = abreGrupo(hoja);
+  let gris = true;
+  return hoja.filas.map((fila, i) => {
+    if (abre(fila, i)) gris = !gris;
+    return gris;
+  });
+}
+
 const REPORTES = {
   implementaciones: { llamar: getReporteImplementaciones, nombre: "implementaciones" },
   proyectos: { llamar: getReporteProyectos, nombre: "proyectos" }
@@ -161,7 +180,7 @@ export default class ImplementacionesDescargaV2 extends LightningElement {
         archivo = r.archivo;
         rango = `del ${fechaCorta(r.desde)} al ${fechaCorta(r.hasta)}`;
         total += r.registros;
-        if (!hojas) hojas = r.hojas.map((h) => ({ ...(HOJAS[reporte.nombre][h.nombre] || {}), nombre: h.nombre, columnas: h.columnas, filas: [] }));
+        if (!hojas) hojas = r.hojas.map((h) => ({ ...(h.nombre === "Encuestas" ? HOJA_ENCUESTAS : HOJAS[reporte.nombre][h.nombre] || {}), nombre: h.nombre, columnas: h.columnas, filas: [] }));
         r.hojas.forEach((h, i) => {
           h.filas.forEach((fila) => hojas[i].filas.push(fila));
         });
@@ -171,9 +190,12 @@ export default class ImplementacionesDescargaV2 extends LightningElement {
         filtros.cursorId = r.cursorId;
       }
       if (total === 0) {
-        this.avisar("error", `No hay ${reporte.nombre} creados ${rango} (el reporte usa la fecha de creación) con los filtros actuales.`);
+        this.avisar("error", `No hay ${reporte.nombre} con fecha de fin ${rango} con los filtros actuales. El reporte usa la fecha de fin: lo que aún no tiene fecha de fin y no está finalizado no sale.`);
         return;
       }
+      hojas.forEach((h) => {
+        h.gris = bandasDe(h);
+      });
       descargarXlsx(generarXlsxTabla(hojas), archivo, this.template.querySelector(".descarga"));
       this.avisar("ok", `Se descargó ${archivo} (${total.toLocaleString("es-MX")} registros).`);
     } catch (err) {

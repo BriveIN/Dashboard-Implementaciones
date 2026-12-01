@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Prefijo_Comentario__c</fullName>
-    <description>Texto que antecede a los comentarios (por ejemplo "Evidencia: ").</description>
+    <description>Texto que antecede a los comentarios (por ejemplo &quot;Evidencia: &quot;).</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Prefijo del comentario</label>
     <length>60</length>

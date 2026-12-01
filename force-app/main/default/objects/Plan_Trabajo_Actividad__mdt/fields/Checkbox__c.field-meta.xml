@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Checkbox__c</fullName>
     <description>API name de la casilla que activa la fila. Vacío = fila fija (siempre sale).</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Casilla</label>
     <length>80</length>

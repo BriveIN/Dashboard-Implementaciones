@@ -108,7 +108,7 @@ private class ReportesImplementacionesControllerTest {
     static void implementaciones_trae_una_hoja_con_los_encabezados_de_la_especificacion() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(q3());
         System.assertEquals('Reporte_implementaciones_2026-07-01_a_2026-09-30.xlsx', r.archivo);
-        System.assertEquals(1, r.hojas.size());
+        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
         System.assertEquals('Por fecha creación', r.hojas[0].nombre);
 
         List<String> principal = encabezados(r.hojas[0]);
@@ -165,10 +165,47 @@ private class ReportesImplementacionesControllerTest {
     }
 
     @IsTest
+    static void la_hoja_de_encuestas_lista_cada_encuesta_con_su_estado_calificacion_y_promedio() {
+        Delivery_y_Desarrollo__c a = [SELECT Id FROM Delivery_y_Desarrollo__c WHERE CreatedDate = :Datetime.newInstanceGmt(2026, 7, 10, 18, 0, 0)];
+        Delivery_y_Desarrollo__c proyecto = [SELECT Id FROM Delivery_y_Desarrollo__c WHERE CreatedDate = :Datetime.newInstanceGmt(2026, 8, 15, 18, 0, 0)];
+        insert new List<Encuesta__c>{
+            new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Especialista__c = 'Tania', Estatus__c = 'Contestada',
+                Puntaje__c = 9, Fecha_Envio__c = Datetime.newInstanceGmt(2026, 7, 13, 18, 0, 0), Fecha_Respuesta__c = Datetime.newInstanceGmt(2026, 7, 14, 18, 0, 0)),
+            new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Estatus__c = 'Contestada', Puntaje__c = 7),
+            new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Estatus__c = 'Enviada'),
+            new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Estatus__c = 'Reemplazada'),
+            new Encuesta__c(Implementacion__c = proyecto.Id, Definicion__c = 'Satisfacción Proyecto', Estatus__c = 'Pendiente')
+        };
+        ReportesImplementacionesController.Hoja h = ReportesImplementacionesController.getReporteImplementaciones(q3()).hojas[1];
+        System.assertEquals('Encuestas', h.nombre);
+        System.assertEquals(4, h.filas.size(), 'solo las de las implementaciones del reporte');
+        Integer promedio = columna(h, 'Promedio de calificación');
+        Integer nContestadas = 0;
+        Integer nNo = 0;
+        for (List<Object> fila : h.filas) {
+            System.assertEquals(h.columnas.size(), fila.size());
+            for (Object celda : fila) System.assertNotEquals(null, celda);
+            System.assertEquals(8, fila[promedio], 'promedio de las dos contestadas (9 y 7)');
+            System.assertEquals(String.valueOf(a.Id).left(15), fila[columna(h, 'ID Implementación')]);
+            String estado = (String) fila[columna(h, 'Estado de la encuesta')];
+            if (estado == 'Contestada') nContestadas++;
+            if (estado == 'No contestada') { nNo++; System.assertEquals('', fila[columna(h, 'Calificación')]); }
+        }
+        System.assertEquals(2, nContestadas);
+        System.assertEquals(1, nNo);
+        // el proyecto sale en el reporte de proyectos, como No contestada y sin promedio
+        ReportesImplementacionesController.Hoja hp = ReportesImplementacionesController.getReporteProyectos(q3()).hojas[1];
+        System.assertEquals(1, hp.filas.size());
+        System.assertEquals('No contestada', hp.filas[0][columna(hp, 'Estado de la encuesta')]);
+        System.assertEquals('', hp.filas[0][columna(hp, 'Promedio de calificación')]);
+        System.assertEquals('No contestada', ReportesImplementacionesController.estadoEncuesta('Expirada'));
+    }
+
+    @IsTest
     static void proyectos_trae_solo_proyectos_en_una_hoja() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteProyectos(q3());
         System.assertEquals('Reporte_proyectos_2026-07-01_a_2026-09-30.xlsx', r.archivo);
-        System.assertEquals(1, r.hojas.size());
+        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
         System.assertEquals('Fecha de creación', r.hojas[0].nombre);
         List<String> e = encabezados(r.hojas[0]);
         System.assertEquals(21, e.size());
@@ -291,7 +328,7 @@ private class ReportesImplementacionesControllerTest {
     @IsTest
     static void sin_filtros_no_falla() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(null);
-        System.assertEquals(1, r.hojas.size());
+        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
     }
 
     @IsTest
@@ -300,7 +337,7 @@ private class ReportesImplementacionesControllerTest {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementacionesJson(json);
         System.assertEquals('Reporte_implementaciones_2026-07-01_a_2026-07-31.xlsx', r.archivo, 'el mes del texto se aplicó');
         System.assertEquals('Reporte_proyectos_2026-07-01_a_2026-07-31.xlsx', ReportesImplementacionesController.getReporteProyectosJson(json).archivo);
-        System.assertEquals(1, ReportesImplementacionesController.getReporteProyectosJson(null).hojas.size(), 'sin texto usa los valores por defecto');
+        System.assertEquals(2, ReportesImplementacionesController.getReporteProyectosJson(null).hojas.size(), 'sin texto usa los valores por defecto');
         try {
             ReportesImplementacionesController.getReporteImplementacionesJson('{no es json');
             System.assert(false, 'debió fallar');
@@ -320,5 +357,28 @@ private class ReportesImplementacionesControllerTest {
         Schema.DescribeFieldResult campo = Delivery_y_Desarrollo__c.Soluci_n_adquirida__c.getDescribe();
         System.assertEquals('Evaluatest', ReportesImplementacionesController.valorDePicklist(campo, 'Evaluatest'));
         System.assertEquals('algo que no existe', ReportesImplementacionesController.valorDePicklist(campo, 'algo que no existe'));
+    }
+
+    @IsTest
+    static void un_registro_finalizado_sin_fecha_de_fin_usa_el_dia_en_que_se_finalizo() {
+        Delivery_y_Desarrollo__c base = [SELECT Cuenta_Comercial__c, Oportunidad__c FROM Delivery_y_Desarrollo__c LIMIT 1];
+        Delivery_y_Desarrollo__c finalizado = registro('Proyecto', base.Cuenta_Comercial__c, base.Oportunidad__c);
+        finalizado.Etapa_del_Proyecto__c = 'Implementación Finalizada';
+        finalizado.Fecha_de_Estatus__c = Datetime.newInstanceGmt(2026, 11, 3, 4, 30, 0);   // 2-nov 22:30 en México
+        Delivery_y_Desarrollo__c abierto = registro('Proyecto', base.Cuenta_Comercial__c, base.Oportunidad__c);
+        abierto.Fecha_de_Estatus__c = Datetime.newInstanceGmt(2026, 11, 3, 4, 30, 0);
+        insert new List<Delivery_y_Desarrollo__c>{ finalizado, abierto };
+
+        ReportesImplementacionesController.Filtros f = new ReportesImplementacionesController.Filtros();
+        f.desde = '2026-11-02';
+        f.hasta = '2026-11-02';
+        Set<Id> ids = ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 11, 2), Date.newInstance(2026, 11, 2));
+        System.assert(ids.contains(finalizado.Id), 'sin fecha de fin, cuenta el día en que se finalizó (hora de México: 2-nov)');
+        System.assert(!ids.contains(abierto.Id), 'un registro sin finalizar y sin fecha de fin no sale');
+        System.assertEquals(1, ReportesImplementacionesController.getReporteProyectos(f).hojas[0].filas.size());
+        // con fecha de fin capturada, esa manda sobre el día en que se finalizó
+        update new Delivery_y_Desarrollo__c(Id = finalizado.Id, Fecha_Fin_de_Implementaci_n__c = Date.newInstance(2026, 10, 2));
+        System.assert(!ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 11, 2), Date.newInstance(2026, 11, 2)).contains(finalizado.Id));
+        System.assert(ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 10, 2), Date.newInstance(2026, 10, 2)).contains(finalizado.Id));
     }
 }

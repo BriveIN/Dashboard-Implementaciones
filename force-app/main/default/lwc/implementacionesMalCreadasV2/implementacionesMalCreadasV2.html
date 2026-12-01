@@ -1,0 +1,101 @@
+<template>
+    <details class="regla">
+        <summary>¿Qué se considera un registro mal creado?</summary>
+        <ul>
+            <li>La oportunidad debe estar <strong>Ganada</strong>, con la casilla "¿Lleva implementación o proyecto?" en <strong>Sí</strong>.</li>
+            <li>Debe tener un producto de <strong>IMPLEMENTACIÓN</strong>, <strong>SERVICIOS IMPLEMENTACIÓN</strong>, <strong>CONSULTORÍA</strong> o <strong>SERVICIOS CONSULTORÍA</strong>, o un paquete ESTÁNDAR, EXPONENCIAL, NOM035 o ENTORNO+. El paquete Esencial no cuenta. Si solo está marcado "Confirma sin productos", se sigue marcando para validarlo con el asesor.</li>
+            <li>El módulo debe tener <strong>responsable</strong>.</li>
+            <li>Lo anterior al 25/09/2026 se creó sin esta validación. Este apartado no usa los filtros de arriba.</li>
+        </ul>
+    </details>
+    <template lwc:if={vista.hayError}>
+        <p class="vacio" role="alert">No se pudieron cargar los registros mal creados: {vista.error}</p>
+    </template>
+    <template lwc:elseif={vista.cargada}>
+        <div class="barra">
+            <ul class="tarjetas">
+                <template for:each={vista.tarjetas} for:item="t">
+                    <li key={t.valor}>
+                        <button class={t.clase} aria-pressed={t.seleccionada} data-valor={t.valor} onclick={cambiarCategoria}>
+                            <span class="tarjeta_numero">{t.numero}</span>
+                            <span class="tarjeta_texto">{t.etiqueta}</span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+            <div class="periodo" role="group" aria-label="Periodo de creación">
+                <span class="periodo_titulo">Creadas</span>
+                <div class="segmentos">
+                    <template for:each={vista.periodos} for:item="p">
+                        <button key={p.valor} class={p.clase} aria-pressed={p.seleccionada} data-valor={p.valor} onclick={cambiarPeriodo}>{p.etiqueta}</button>
+                    </template>
+                </div>
+            </div>
+        </div>
+        <template lwc:if={vista.hayDiagnosticos}>
+            <ul class="diagnosticos" aria-label="Diagnósticos">
+                <template for:each={vista.diagnosticos} for:item="d">
+                    <li key={d.clave}>
+                        <button class={d.clase} aria-pressed={d.seleccionado} data-clave={d.clave} onclick={cambiarDiagnostico}>
+                            <span class="diag_cantidad">{d.cantidadTexto}</span>
+                            <span class="diag_barra"><span class={d.claseBarra} style={d.estiloBarra}></span></span>
+                            <span class="diag_texto">
+                                <span class={d.claseEtiqueta}>{d.etiquetaCategoria} · {d.codigo}</span>
+                                <span>{d.texto}</span>
+                            </span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+            <h3 class="titulo_detalle">Detalle <span class="cuenta">{vista.tabla.total}</span></h3>
+            <template lwc:if={vista.hayFiltroDiagnostico}>
+                <p class="filtro_activo">
+                    <span>Mostrando solo: <strong>{vista.textoFiltroDiagnostico}</strong></span>
+                    <button class="quitar" onclick={quitarDiagnostico}>Quitar filtro</button>
+                </p>
+            </template>
+            <div class="tabla_scroll" tabindex="0" role="region" aria-label="Detalle de registros mal creados, con desplazamiento" onscroll={cargarMasAlDeslizar}>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <template for:each={vista.tabla.encabezados} for:item="c">
+                                <th key={c.campo} class={c.clase} aria-sort={c.aria}>
+                                    <button class="orden" data-campo={c.campo} onclick={ordenar}>
+                                        {c.etiqueta}
+                                        <template lwc:if={c.icono}>
+                                            <lightning-icon class="orden_indicador" icon-name={c.icono} size="xx-small" alternative-text={c.textoOrden}></lightning-icon>
+                                        </template>
+                                    </button>
+                                </th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={vista.tabla.filas} for:item="f">
+                            <tr key={f.id}>
+                                <template for:each={f.celdas} for:item="c">
+                                    <td key={c.campo} class={c.clase}>
+                                        <template lwc:if={c.esLigaImplementacion}>
+                                            <button class="liga" data-id={c.idImplementacion} onclick={abrirImplementacion}>{c.texto}</button>
+                                        </template>
+                                        <template lwc:elseif={c.esLigaOportunidad}>
+                                            <button class="liga" data-id={c.idOportunidad} onclick={abrirOportunidad}>{c.texto}</button>
+                                        </template>
+                                        <template lwc:else>{c.texto}</template>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            <p class="paginacion">{vista.tabla.textoPaginacion}</p>
+        </template>
+        <template lwc:else>
+            <p class="vacio">Ningún registro incumple las reglas con este filtro.</p>
+        </template>
+    </template>
+    <template lwc:else>
+        <p class="vacio" role="status">Cargando registros mal creados…</p>
+    </template>
+</template>

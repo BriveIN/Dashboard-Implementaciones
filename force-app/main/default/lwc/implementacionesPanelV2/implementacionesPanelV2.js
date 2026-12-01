@@ -459,6 +459,8 @@ export default class ImplementacionesPanel extends NavigationMixin(LightningElem
       this.actualizadoEn = new Date();
       this.limiteDash = { det: PASO_FILAS, nin: PASO_FILAS, age: PASO_FILAS, pro: PASO_FILAS, drill: PASO_FILAS };
       this.recalcularDashboard();
+      // "Registros mal creados" es un componente aparte con sus propios datos: se vuelve a pedir al actualizar
+      this.template.querySelector("c-implementaciones-mal-creadas-v2")?.recargar();
     } catch (e) {
       this.errorDashboard = mensajeError(e);
     } finally {
@@ -1528,7 +1530,7 @@ export default class ImplementacionesPanel extends NavigationMixin(LightningElem
 
   // ---------- reporte en Excel ----------
 
-  // Filtros del panel para los reportes en Excel (Apex los aplica sobre la fecha de creación; el campo de fecha elegido aquí no cambia el reporte).
+  // Filtros del panel para los reportes en Excel (Apex los aplica sobre la fecha de finalización; el campo de fecha elegido aquí no cambia el reporte).
   // Los filtros que solo el panel conoce (producto, actividades, cambios, horas, área) viajan como lista de Ids.
   get filtrosReporte() {
     const f = this.filtros;

@@ -32,7 +32,8 @@ const S = {
     kpiEtiqueta: 9, kpiPct: 10, kpiFecha: 11, kpiTexto: 12, encabezado: 13, faseCentro: 14, faseTexto: 15,
     faseFecha: 16, fasePct: 17, actCentro: 18, actNombre: 19, actFecha: 20, actTexto: 21, actPct: 22,
     leyendaTitulo: 23, leyenda: 24, hojaEnc: 25, hojaFecha: 26, hojaTexto: 27, hojaNota: 28, catEnc: 29, catTexto: 30, leyendaAzul: 31, sinActividades: 32,
-    tablaEncabezado: 33, tablaTexto: 34, tablaFecha: 35, tablaPorcentaje: 36, tablaNumero: 37, tablaEncabezadoRelleno: 38
+    tablaEncabezado: 33, tablaTexto: 34, tablaFecha: 35, tablaPorcentaje: 36, tablaNumero: 37, tablaEncabezadoRelleno: 38, tablaTextoCentrado: 39,
+    grisTexto: 40, grisTextoCentrado: 41, grisFecha: 42, grisPorcentaje: 43, grisNumero: 44
 };
 
 // ---------- Fechas ----------
@@ -216,7 +217,7 @@ const ESTILOS_XML = (() => {
     const relleno = (rgb) => `<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
     const rellenos = [
         '<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>',
-        relleno('FFFFFFFF'), relleno('FFAADB1E'), relleno('FFF2F4F5'), relleno('FF5B6770'), relleno('FFEEF7D2'), relleno('FFE3F1F7'), relleno('FFDAF2D0')
+        relleno('FFFFFFFF'), relleno('FFAADB1E'), relleno('FFF2F4F5'), relleno('FF5B6770'), relleno('FFEEF7D2'), relleno('FFE3F1F7'), relleno('FFDAF2D0'), relleno('FFE4E7E9')
     ];
     const lado = (n) => `<${n} style="thin"><color rgb="FFD9DDE0"/></${n}>`;
     const bordes = [
@@ -240,8 +241,13 @@ const ESTILOS_XML = (() => {
         // tablas de reportes (como las guías de Reporte/): Aptos Narrow 11, encabezado centrado con ajuste de texto,
         // texto con ajuste, fecha dd/mm/aaaa, porcentaje y número alineados a la derecha
         [0, 16, 0, 0, al('center', 'center', true)], [0, 15, 0, 0, '<alignment wrapText="1"/>'],
-        [165, 15, 0, 0, '<alignment horizontal="right" wrapText="1"/>'], [167, 15, 0, 0, '<alignment horizontal="right" wrapText="1"/>'],
-        [0, 15, 0, 0, '<alignment horizontal="right" wrapText="1"/>'], [0, 16, 8, 0, al('center', 'center', true)]
+        [165, 15, 0, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>'], [167, 15, 0, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>'],
+        [0, 15, 0, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>'], [0, 16, 8, 0, al('center', 'center', true)],
+        [0, 15, 0, 0, al('left', 'center', true)],
+        // mismas celdas de tabla con fondo gris (bandas alternas por capacitación)
+        [0, 15, 9, 0, '<alignment wrapText="1"/>'], [0, 15, 9, 0, al('left', 'center', true)],
+        [165, 15, 9, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>'], [167, 15, 9, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>'],
+        [0, 15, 9, 0, '<alignment horizontal="right" vertical="center" wrapText="1"/>']
     ].map(([nf, fu, re, bo, a]) =>
         `<xf numFmtId="${nf}" fontId="${fu}" fillId="${re}" borderId="${bo}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"${a ? ' applyAlignment="1">' + a + '</xf>' : '/>'}`);
     const dxf = (b, i, color, fondo) =>
@@ -768,19 +774,21 @@ function anchoColumna(columna, indice, filas) {
     return Math.min(MAX_ANCHO_COLUMNA, Math.max(MIN_ANCHO_COLUMNA, max + 1));
 }
 
-function celdaTabla(col, fila, columna, valor) {
+function celdaTabla(col, fila, columna, valor, centrado, gris) {
     const r = ref(col, fila);
-    if (valor === null || valor === undefined || valor === '') return '';
+    const estiloVacio = gris ? `<c r="${r}" s="${S.grisTexto}"/>` : '';
+    if (valor === null || valor === undefined || valor === '') return estiloVacio;
     if (columna.tipo === 'fecha') {
         const serial = isoASerial(String(valor));
-        return serial === null ? '' : `<c r="${r}" s="${S.tablaFecha}"><v>${serial}</v></c>`;
+        return serial === null ? estiloVacio : `<c r="${r}" s="${gris ? S.grisFecha : S.tablaFecha}"><v>${serial}</v></c>`;
     }
     if (columna.tipo === 'numero' || columna.tipo === 'porcentaje') {
         const n = Number(valor);
-        if (!Number.isFinite(n)) return '';
-        return `<c r="${r}" s="${columna.tipo === 'porcentaje' ? S.tablaPorcentaje : S.tablaNumero}"><v>${n}</v></c>`;
+        if (!Number.isFinite(n)) return estiloVacio;
+        const pct = columna.tipo === 'porcentaje';
+        return `<c r="${r}" s="${gris ? (pct ? S.grisPorcentaje : S.grisNumero) : (pct ? S.tablaPorcentaje : S.tablaNumero)}"><v>${n}</v></c>`;
     }
-    return `<c r="${r}" s="${S.tablaTexto}" t="inlineStr"><is><t xml:space="preserve">${esc(valor)}</t></is></c>`;
+    return `<c r="${r}" s="${centrado ? (gris ? S.grisTextoCentrado : S.tablaTextoCentrado) : (gris ? S.grisTexto : S.tablaTexto)}" t="inlineStr"><is><t xml:space="preserve">${esc(valor)}</t></is></c>`;
 }
 
 function hojaTablaXml(hoja, seleccionada) {
@@ -796,13 +804,30 @@ function hojaTablaXml(hoja, seleccionada) {
         '<sheetData>',
         `<row r="1"${hoja.altoEncabezado ? ` ht="${hoja.altoEncabezado}" customHeight="1"` : ''}>${columnas.map((c, i) => `<c r="${ref(i + 1, 1)}" s="${hoja.relleno ? S.tablaEncabezadoRelleno : S.tablaEncabezado}" t="inlineStr"><is><t xml:space="preserve">${esc(c.encabezado)}</t></is></c>`).join('')}</row>`
     ];
+    // fusiones: [[columna (0..), primera fila de datos (0..), última fila de datos]]; solo se escribe la celda de arriba
+    const fusiones = hoja.fusiones || [];
+    const fusionada = new Map(); // "col,fila" -> true si es la celda de arriba, false si queda cubierta
+    fusiones.forEach(([c, desde, hasta]) => {
+        for (let f = desde; f <= hasta; f += 1) fusionada.set(`${c},${f}`, f === desde);
+    });
     for (let f = 0; f < filas.length; f += 1) {
         const fila = filas[f];
         let celdas = '';
-        for (let c = 0; c < columnas.length; c += 1) celdas += celdaTabla(c + 1, f + 2, columnas[c], fila[c]);
+        for (let c = 0; c < columnas.length; c += 1) {
+            const estado = fusionada.get(`${c},${f}`);
+            if (estado === false) {
+                if (hoja.gris && hoja.gris[f]) celdas += `<c r="${ref(c + 1, f + 2)}" s="${S.grisTexto}"/>`;
+                continue;
+            }
+            celdas += celdaTabla(c + 1, f + 2, columnas[c], fila[c], estado === true, !!(hoja.gris && hoja.gris[f]));
+        }
         partes.push(`<row r="${f + 2}">${celdas}</row>`);
     }
-    partes.push(`</sheetData><autoFilter ref="A1:${ultima}${total}"/></worksheet>`);
+    partes.push(`</sheetData><autoFilter ref="A1:${ultima}${total}"/>`);
+    if (fusiones.length) {
+        partes.push(`<mergeCells count="${fusiones.length}">${fusiones.map(([c, desde, hasta]) => `<mergeCell ref="${ref(c + 1, desde + 2)}:${ref(c + 1, hasta + 2)}"/>`).join('')}</mergeCells>`);
+    }
+    partes.push('</worksheet>');
     return partes.join('');
 }
 

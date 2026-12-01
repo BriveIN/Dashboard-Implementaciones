@@ -3,10 +3,6 @@
     <label>Carga de perfiles</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Ejecución</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Carga de perfiles</value>
     </values>
@@ -15,35 +11,67 @@
         <value xsi:type="xsd:string">Proyecto</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Evaluatest,Evaluatest IA operativos,Nuevo Evaluatest,Evaluatest Operativos,Evou</value>
-    </values>
-    <values>
-        <field>Checkbox__c</field>
-        <value xsi:type="xsd:string">Carga_de_Perfiles__c</value>
-    </values>
-    <values>
-        <field>Campos_Inicio__c</field>
-        <value xsi:type="xsd:string">Fecha_Carga_de_Perfiles__c</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé</value>
     </values>
     <values>
         <field>Campo_Duracion__c</field>
         <value xsi:type="xsd:string">Duraci_n_Carga_de_Perfiles__c</value>
     </values>
     <values>
-        <field>Tipo_Estatus__c</field>
-        <value xsi:type="xsd:string">SeCompleto</value>
-    </values>
-    <values>
         <field>Campo_Estatus__c</field>
         <value xsi:type="xsd:string">Se_completo_Carga_de_Perfiles__c</value>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé</value>
+        <field>Campos_Comentarios__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Inicio__c</field>
+        <value xsi:type="xsd:string">Fecha_Carga_de_Perfiles__c</value>
+    </values>
+    <values>
+        <field>Checkbox__c</field>
+        <value xsi:type="xsd:string">Carga_de_Perfiles__c</value>
+    </values>
+    <values>
+        <field>Duracion_Fija__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Ejecución</value>
+    </values>
+    <values>
+        <field>Nota__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Orden__c</field>
-        <value xsi:type="xsd:double">11</value>
+        <value xsi:type="xsd:double">11.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Evaluatest,Evaluatest IA operativos,Nuevo Evaluatest,Evaluatest Operativos,Evou</value>
+    </values>
+    <values>
+        <field>Tipo_Estatus__c</field>
+        <value xsi:type="xsd:string">SeCompleto</value>
+    </values>
+    <values>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

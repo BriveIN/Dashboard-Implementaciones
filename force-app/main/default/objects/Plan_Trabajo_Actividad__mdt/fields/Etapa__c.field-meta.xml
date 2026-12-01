@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Etapa__c</fullName>
     <description>Kickoff, Planeación, Ejecución, Análisis o Entrega final.</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Etapa</label>
     <length>40</length>

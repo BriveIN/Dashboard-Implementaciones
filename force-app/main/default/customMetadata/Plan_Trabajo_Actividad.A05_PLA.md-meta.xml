@@ -3,10 +3,6 @@
     <label>Creación de perfiles</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Planeación</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Creación de perfiles</value>
     </values>
@@ -15,12 +11,12 @@
         <value xsi:type="xsd:string">Ambos</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Todas</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé</value>
     </values>
     <values>
-        <field>Tipo_Estatus__c</field>
-        <value xsi:type="xsd:string">SeCompleto</value>
+        <field>Campo_Duracion__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Campo_Estatus__c</field>
@@ -31,19 +27,51 @@
         <value xsi:type="xsd:string">Numero_de_Perfiles_Creados__c</value>
     </values>
     <values>
-        <field>Prefijo_Comentario__c</field>
-        <value xsi:type="xsd:string">Perfiles creados: </value>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé</value>
+        <field>Campos_Inicio__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Checkbox__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Duracion_Fija__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Planeación</value>
     </values>
     <values>
         <field>Nota__c</field>
-        <value xsi:type="xsd:string">Sin fecha: "Fecha Inicio Configuración" es el arranque de la configuración de la plataforma (confirmado por el equipo), no la creación de perfiles.</value>
+        <value xsi:type="xsd:string">Sin fecha: &quot;Fecha Inicio Configuración&quot; es el arranque de la configuración de la plataforma (confirmado por el equipo), no la creación de perfiles.</value>
     </values>
     <values>
         <field>Orden__c</field>
-        <value xsi:type="xsd:double">5</value>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:type="xsd:string">Perfiles creados:</value>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Todas</value>
+    </values>
+    <values>
+        <field>Tipo_Estatus__c</field>
+        <value xsi:type="xsd:string">SeCompleto</value>
+    </values>
+    <values>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

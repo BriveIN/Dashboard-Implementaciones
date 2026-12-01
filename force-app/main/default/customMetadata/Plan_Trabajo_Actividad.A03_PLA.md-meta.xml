@@ -3,10 +3,6 @@
     <label>Solicitud de insumos al cliente</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Planeación</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Solicitud de insumos al cliente</value>
     </values>
@@ -15,27 +11,67 @@
         <value xsi:type="xsd:string">Ambos</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Todas</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé</value>
+    </values>
+    <values>
+        <field>Campo_Duracion__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campo_Estatus__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Comentarios__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Campos_Inicio__c</field>
         <value xsi:type="xsd:string">Fecha_Solicitud_Insumos__c</value>
     </values>
     <values>
+        <field>Checkbox__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
         <field>Duracion_Fija__c</field>
-        <value xsi:type="xsd:double">1</value>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Planeación</value>
+    </values>
+    <values>
+        <field>Nota__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Orden__c</field>
+        <value xsi:type="xsd:double">3.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Todas</value>
     </values>
     <values>
         <field>Tipo_Estatus__c</field>
         <value xsi:type="xsd:string">Fechas</value>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé</value>
-    </values>
-    <values>
-        <field>Orden__c</field>
-        <value xsi:type="xsd:double">3</value>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

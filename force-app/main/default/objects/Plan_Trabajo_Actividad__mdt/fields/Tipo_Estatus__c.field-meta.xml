@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Tipo_Estatus__c</fullName>
     <description>SeCompleto, FechaSesion o Fechas (ver hoja Reglas del mapeo).</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Regla de estatus</label>
     <length>20</length>

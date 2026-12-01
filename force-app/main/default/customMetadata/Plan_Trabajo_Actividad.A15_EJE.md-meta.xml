@@ -3,10 +3,6 @@
     <label>Envío de comunicados</label>
     <protected>false</protected>
     <values>
-        <field>Etapa__c</field>
-        <value xsi:type="xsd:string">Ejecución</value>
-    </values>
-    <values>
         <field>Actividad__c</field>
         <value xsi:type="xsd:string">Envío de comunicados</value>
     </values>
@@ -15,24 +11,12 @@
         <value xsi:type="xsd:string">Ambos</value>
     </values>
     <values>
-        <field>Soluciones__c</field>
-        <value xsi:type="xsd:string">Entorno+,Entorno+ Clima,Entorno+ NOM035,Entorno+ Clima y NOM035,Exprésate24h</value>
+        <field>Asignado__c</field>
+        <value xsi:type="xsd:string">Brivé</value>
     </values>
     <values>
-        <field>Checkbox__c</field>
-        <value xsi:type="xsd:string">Env_o_de_comunicados__c</value>
-    </values>
-    <values>
-        <field>Campos_Inicio__c</field>
-        <value xsi:type="xsd:string">Fecha_Env_o_de_Comunicados__c</value>
-    </values>
-    <values>
-        <field>Duracion_Fija__c</field>
-        <value xsi:type="xsd:double">1</value>
-    </values>
-    <values>
-        <field>Tipo_Estatus__c</field>
-        <value xsi:type="xsd:string">SeCompleto</value>
+        <field>Campo_Duracion__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Campo_Estatus__c</field>
@@ -43,11 +27,51 @@
         <value xsi:type="xsd:string">Comentarios_Env_o_Comunicados__c</value>
     </values>
     <values>
-        <field>Asignado__c</field>
-        <value xsi:type="xsd:string">Brivé</value>
+        <field>Campos_Fin__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Campos_Inicio__c</field>
+        <value xsi:type="xsd:string">Fecha_Env_o_de_Comunicados__c</value>
+    </values>
+    <values>
+        <field>Checkbox__c</field>
+        <value xsi:type="xsd:string">Env_o_de_comunicados__c</value>
+    </values>
+    <values>
+        <field>Duracion_Fija__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Etapa__c</field>
+        <value xsi:type="xsd:string">Ejecución</value>
+    </values>
+    <values>
+        <field>Nota__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Orden__c</field>
-        <value xsi:type="xsd:double">15</value>
+        <value xsi:type="xsd:double">15.0</value>
+    </values>
+    <values>
+        <field>Prefijo_Comentario__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Requiere_Dato__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Soluciones__c</field>
+        <value xsi:type="xsd:string">Entorno+,Entorno+ Clima,Entorno+ NOM035,Entorno+ Clima y NOM035,Exprésate24h</value>
+    </values>
+    <values>
+        <field>Tipo_Estatus__c</field>
+        <value xsi:type="xsd:string">SeCompleto</value>
+    </values>
+    <values>
+        <field>Unidad_Duracion__c</field>
+        <value xsi:type="xsd:string">Horas</value>
     </values>
 </CustomMetadata>

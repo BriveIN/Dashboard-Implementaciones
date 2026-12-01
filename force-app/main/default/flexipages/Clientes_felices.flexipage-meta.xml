@@ -5,80 +5,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>label</name>
-                    <value>Tabs</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>tabs</name>
-                    <value>Facet-5107fe8f-7d17-46f0-8fef-278781403ed1</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tabset</componentName>
-                <identifier>flexipage_tabset_dashboards_centros</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-2642c900-63f4-4d09-b596-86e2b1dc8602</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>active</name>
-                    <value>true</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-690bcb32-ddc0-4d6a-8e84-3657e64ea45a</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Capacitaciones</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab_dc_capacitaciones</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-bf7f6dbe-1f86-4f5d-b26b-941a78b6a3d8</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Implementaciones y proyectos</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab_dc_implementaciones</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-5107fe8f-7d17-46f0-8fef-278781403ed1</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>capacitacionesPanel</componentName>
-                <identifier>capacitacionesPanel1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-690bcb32-ddc0-4d6a-8e84-3657e64ea45a</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentName>implementacionesPanel</componentName>
-                <identifier>implementacionesPanel1</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-bf7f6dbe-1f86-4f5d-b26b-941a78b6a3d8</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>dashboardName</name>
                     <value>meCEuOXpEdNvuwLhgjlxodUSiEfKBa1</value>
                 </componentInstanceProperties>
@@ -271,10 +197,10 @@
                     <value>Power BI</value>
                 </componentInstanceProperties>
                 <componentName>powerBiEmbed</componentName>
-                <identifier>c_powerBiEmbed2</identifier>
+                <identifier>c_powerBiEmbed</identifier>
             </componentInstance>
         </itemInstances>
-        <name>Facet-6c9cd18f-e574-4ddb-9784-ae54259ffe3d</name>
+        <name>Facet-ee033955-15eb-4b19-9b54-abb877dfa469</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -412,14 +338,14 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>Facet-6c9cd18f-e574-4ddb-9784-ae54259ffe3d</value>
+                    <value>Facet-ee033955-15eb-4b19-9b54-abb877dfa469</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Power bi Renovaciones</value>
+                    <value>PBI Renovaciones</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab67</identifier>
+                <identifier>flexipage_tab70</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-ffb69f34-e9c4-414f-bb46-838983a801d9</name>
@@ -441,6 +367,42 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-b67044b1-d563-42b1-8001-d6192e763962</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>NAlUDFvOIGVQDKPxxJHtDfYPvPYtXr1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard61</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-6d061185-415a-4dd5-b403-793028eae4ef</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>ljHXHYPwOFYxiKHlmKvUECdmzSHZmH1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard60</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-aaef9130-e578-47cd-bf0f-c19a6f269af4</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -477,6 +439,24 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-f031f774-13cb-4dc1-9778-7fecd32968fa</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>NxxErLSwaavFOwkRDEHqfjtuGdYMSm1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard56</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-b5d0b8c7-dc25-4623-b2f2-bbf184cacc79</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -531,6 +511,24 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-d6c6a089-763f-4cc7-a157-367be3e226c5</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>rJUGdXmjWrBTfPRzxUYtYCokhYcQrG32</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard57</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-6a1932e2-39b7-4d45-abd6-e4b47c75f793</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -763,6 +761,34 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-6d061185-415a-4dd5-b403-793028eae4ef</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Pipeline PV</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab72</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-aaef9130-e578-47cd-bf0f-c19a6f269af4</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Citas XS - CF</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab71</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
                 </componentInstanceProperties>
@@ -790,6 +816,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab65</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-b5d0b8c7-dc25-4623-b2f2-bbf184cacc79</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Tasa de cierre</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab66</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -836,6 +876,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab7</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-6a1932e2-39b7-4d45-abd6-e4b47c75f793</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Forecast US y XS</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab67</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1237,6 +1291,26 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>capacitacionesPanelV2</componentName>
+                <identifier>c_capacitacionesPanelV2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-5dbc6b62-8175-457b-890d-d06c490fd324</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>implementacionesPanelV2</componentName>
+                <identifier>c_implementacionesPanelV2</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-21adil229e7</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
@@ -1321,6 +1395,34 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab64</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-5dbc6b62-8175-457b-890d-d06c490fd324</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Capacitaciones nuevo formato</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab73</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-21adil229e7</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Implementaciones/Proyectos nuevo formato</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab74</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-2b4afed4-ee1f-49a9-ab2d-7f9541147f92</name>
@@ -1964,6 +2066,24 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>kzlcjnhTTmlvcfqJcHSSraJAfRpfPX1</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard58</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-d89da809-41a2-45f4-b96a-7be41b0214be</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>active</name>
                     <value>true</value>
                 </componentInstanceProperties>
@@ -2005,6 +2125,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab52</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-d89da809-41a2-45f4-b96a-7be41b0214be</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Casos reportados (EVA)</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab68</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-0aa60d0c-fc16-445a-b016-40262e818e61</name>
@@ -2068,6 +2202,24 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>dashboardName</name>
+                    <value>MoFavcRRbcoOEJfanYfzeMlExfZbJK</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideOnError</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>desktopDashboards:embeddedDashboard</componentName>
+                <identifier>desktopDashboards_embeddedDashboard59</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-a164ff1c-6e71-4df4-902c-3aa0d443320d</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>body</name>
                     <value>Facet-99bc58e5-5aed-44f2-929d-eab8c8fae01d</value>
                 </componentInstanceProperties>
@@ -2097,6 +2249,20 @@
                 <identifier>flexipage_tab61</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-a164ff1c-6e71-4df4-902c-3aa0d443320d</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>Solicitudes tecnología</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>flexipage_tab69</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>Facet-9e496c45-2964-4be5-b0ab-772ab8552148</name>
         <type>Facet</type>
     </flexiPageRegions>
@@ -2116,28 +2282,6 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-d908436d-1fa6-4e0e-9034-8cc38a99a9cd</name>
-        <type>Facet</type>
-    </flexiPageRegions>
-    <flexiPageRegions>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>alto</name>
-                    <value>600</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>embedUrl</name>
-                    <value>https://app.powerbi.com/view?r=eyJrIjoiYjVhMjQ4Y2EtYzA2Yi00NTA1LWE4NGQtZDk3OTI4ODNlN2NlIiwidCI6IjMzNTk3YzA4LTlkZjAtNDhkNS1iNjIwLWJmOWU2Y2YyY2M4ZCIsImMiOjR9</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>titulo</name>
-                    <value>Power BI</value>
-                </componentInstanceProperties>
-                <componentName>powerBiEmbed</componentName>
-                <identifier>c_powerBiEmbed</identifier>
-            </componentInstance>
-        </itemInstances>
-        <name>Facet-e8465870-21c9-4639-8655-87b3fa68acd5</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -2217,20 +2361,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab53</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-2642c900-63f4-4d09-b596-86e2b1dc8602</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Dashboards centros</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab_dashboards_centros</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -2329,20 +2459,6 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
                 <identifier>flexipage_tab57</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>body</name>
-                    <value>Facet-e8465870-21c9-4639-8655-87b3fa68acd5</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>title</name>
-                    <value>Prueba otro pbi</value>
-                </componentInstanceProperties>
-                <componentName>flexipage:tab</componentName>
-                <identifier>flexipage_tab66</identifier>
             </componentInstance>
         </itemInstances>
         <name>Facet-7ac48ddb-98c4-49aa-98fc-2ffac72002e5</name>
@@ -2505,6 +2621,20 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:richText</componentName>
                 <identifier>flexipage_richText10</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>decorate</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>richTextValue</name>
+                    <value>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;a href=&quot;https://briverh.sharepoint.com/sites/KitComercial2018/Documentos%20compartidos/Forms/AllItems.aspx?viewid=a4de54a4%2Da220%2D4875%2Dbda0%2D2d72d62d660f&amp;amp;id=%2Fsites%2FKitComercial2018%2FDocumentos%20compartidos%2FBriv%C3%A9%20kit%20comercial%202019%2F11%5FDoc%20administrativos&amp;amp;ovuser=33597c08%2D9df0%2D48d5%2Db620%2Dbf9e6cf2cc8d%2Cmontserrat%2Egomez%40brivesoluciones%2Ecom&amp;amp;TeamsCID=e1f30232%2D0691%2D4ea1%2Da654%2De28f20f497fb&amp;amp;OR=Teams%2DHL&amp;amp;CT=1793891118737&amp;amp;clickparams=eyJBcHBOYW1lIjoiVGVhbXMtRGVza3RvcCIsIkFwcFZlcnNpb24iOiI0OS8yNjEwMTUxNTIxNiJ9&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 26px; color: rgb(11, 0, 0);&quot;&gt;📁 &lt;strong&gt;KIT COMERCIAL&lt;/strong&gt;&lt;/a&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;a href=&quot;https://briverh.sharepoint.com/sites/KitComercial2018/Documentos%20compartidos/Forms/AllItems.aspx?viewid=a4de54a4%2Da220%2D4875%2Dbda0%2D2d72d62d660f&amp;amp;id=%2Fsites%2FKitComercial2018%2FDocumentos%20compartidos%2FBriv%C3%A9%20kit%20comercial%202019%2F11%5FDoc%20administrativos&amp;amp;ovuser=33597c08%2D9df0%2D48d5%2Db620%2Dbf9e6cf2cc8d%2Cmontserrat%2Egomez%40brivesoluciones%2Ecom&amp;amp;TeamsCID=e1f30232%2D0691%2D4ea1%2Da654%2De28f20f497fb&amp;amp;OR=Teams%2DHL&amp;amp;CT=1793891118737&amp;amp;clickparams=eyJBcHBOYW1lIjoiVGVhbXMtRGVza3RvcCIsIkFwcFZlcnNpb24iOiI0OS8yNjEwMTUxNTIxNiJ9&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot; style=&quot;font-size: 26px; color: rgb(11, 0, 0);&quot;&gt;&lt;em&gt;Documentos Administrativos&lt;/em&gt;&lt;/a&gt;&lt;/p&gt;</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:richText</componentName>
+                <identifier>flexipage_richText17</identifier>
             </componentInstance>
         </itemInstances>
         <name>left</name>

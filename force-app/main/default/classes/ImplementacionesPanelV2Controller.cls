@@ -282,6 +282,17 @@ public with sharing class ImplementacionesPanelV2Controller {
         return porRegistro;
     }
 
+    /**
+     * Fecha de fin del registro: la que captura el equipo (Fecha_Fin_de_Implementaci_n__c); si falta y la etapa ya es
+     * "Implementación Finalizada", el día (hora de Ciudad de México) en que se cambió a esa etapa. Así un registro terminado
+     * no depende de que alguien llene la fecha. Panel, Dashboard y reportes en Excel usan esta misma regla.
+     */
+    @TestVisible public static Date fechaFin(Delivery_y_Desarrollo__c r) {
+        if (r.Fecha_Fin_de_Implementaci_n__c != null) return r.Fecha_Fin_de_Implementaci_n__c;
+        if (ETAPAS.get(r.Etapa_del_Proyecto__c) != 'finalizada' || r.Fecha_de_Estatus__c == null) return null;
+        return Date.valueOf(r.Fecha_de_Estatus__c.format('yyyy-MM-dd', 'America/Mexico_City'));
+    }
+
     @TestVisible static List<String> camposConsulta() {
         Set<String> campos = new Set<String>{
             'Id', 'Name', 'Tipo_de_Ejecucion__c', 'Etapa_del_Proyecto__c', 'Cuenta_Comercial__c', 'Cuenta_Comercial__r.Name',
@@ -389,7 +400,7 @@ public with sharing class ImplementacionesPanelV2Controller {
             i.cambioEstatus = r.Fecha_de_Estatus__c;
             i.fechaAcordadaKickoff = r.Fecha_acordada__c;
             i.fechaKickoff = r.Fecha_inicio_Kick_Off__c;
-            i.fechaFinImplementacion = r.Fecha_Fin_de_Implementaci_n__c;
+            i.fechaFinImplementacion = fechaFin(r);
             // horas: lo que ya calculan los flows (Horas_Contratadas_desde_Productos, Horas_Consumidas_Delivery y la fórmula de disponibles)
             i.horasContratadas = r.Horas_Contratadas__c;
             i.horasConsumidas = r.Horas__c;
@@ -566,5 +577,147 @@ public with sharing class ImplementacionesPanelV2Controller {
         if (v instanceof Boolean) return (Boolean) v ? 'Sí' : 'No';
         if (v instanceof Decimal) return ((Decimal) v).stripTrailingZeros().toPlainString();
         return String.valueOf(v);
+    }
+
+    // ---------- registros mal creados ----------
+    // Reglas del flow "Generación Módulo Implementación" y de los reportes de la carpeta "Depuración módulos Cap. e Impl.": un módulo
+    // nace de una oportunidad Ganada con la casilla "¿Lleva implementación o proyecto?" en Sí y con un producto de implementación
+    // (OpportunityLineItem.Es_Producto_Implementacion__c: categorías IMPLEMENTACIÓN, SERVICIOS IMPLEMENTACIÓN, CONSULTORÍA,
+    // SERVICIOS CONSULTORÍA y los paquetes ESTÁNDAR, EXPONENCIAL, NOM035 y ENTORNO+); el flow también deja crearlo con "Confirma sin
+    // productos", pero los reportes lo siguen marcando sin producto correcto para validarlo con el asesor. Debe tener responsable.
+    // desde esta fecha el flow valida los productos; antes los módulos se crearon sin esa validación (misma fecha que los reportes)
+    @TestVisible static final Date LIBERACION_VALIDACIONES = Date.newInstance(2026, 9, 25);
+    @TestVisible static final String SIN_PRODUCTO = 'sinProducto';
+    @TestVisible static final String SIN_RESPONSABLE = 'sinResponsable';
+
+    /**
+     * Implementaciones y proyectos que no cumplen las reglas de los reportes de depuración, con su diagnóstico. De solo lectura,
+     * independiente de los datos del Dashboard. Un módulo sale una sola vez: sin producto correcto (aunque esté marcado "Confirma
+     * sin productos": los reportes lo piden validar con el asesor), "sin producto correcto"; con producto pero sin responsable,
+     * "por asignar responsable".
+     */
+    @AuraEnabled
+    public static List<MalCreada> obtenerMalCreadas() {
+        try {
+            List<Delivery_y_Desarrollo__c> registros = [
+                SELECT Id, Name, CreatedDate, CreatedBy.Name, Cuenta_Comercial__c, Cuenta_Comercial__r.Name, Nombre_Comercial_de_la_Cuenta__c,
+                    toLabel(Tipo_de_Ejecucion__c), toLabel(Responsable_de_la_Implementaci_n__c), Etapa_del_Proyecto__c,
+                    Implementaci_n_Cancelada__c, Oportunidad__c, Oportunidad__r.Name, Oportunidad__r.StageName, Oportunidad__r.CloseDate,
+                    Oportunidad__r.Lleva_implementaci_n_o_proyecto__c, Oportunidad__r.Confirma_Implementacion_Sin_Productos__c,
+                    Oportunidad__r.Owner.Name
+                FROM Delivery_y_Desarrollo__c
+                WHERE Oportunidad__c != null
+                WITH USER_MODE
+                ORDER BY CreatedDate DESC
+            ];
+            Set<Id> oportunidades = new Set<Id>();
+            for (Delivery_y_Desarrollo__c r : registros) oportunidades.add(r.Oportunidad__c);
+            Set<Id> conProducto = new Set<Id>();
+            for (AggregateResult ar : [
+                SELECT OpportunityId
+                FROM OpportunityLineItem
+                WHERE OpportunityId IN :oportunidades AND Es_Producto_Implementacion__c = true
+                WITH USER_MODE
+                GROUP BY OpportunityId
+            ]) {
+                conProducto.add((Id) ar.get('OpportunityId'));
+            }
+            List<MalCreada> salida = new List<MalCreada>();
+            for (Delivery_y_Desarrollo__c r : registros) {
+                MalCreada m = armarMalCreada(r, conProducto.contains(r.Oportunidad__c));
+                if (m != null) salida.add(m);
+            }
+            return salida;
+        } catch (Exception e) {
+            throw new AuraHandledException('No se pudieron cargar los registros mal creados: ' + e.getMessage());
+        }
+    }
+
+    @TestVisible
+    static MalCreada armarMalCreada(Delivery_y_Desarrollo__c r, Boolean tieneProducto) {
+        Opportunity o = r.Oportunidad__r;
+        Boolean casillaSi = o != null && o.Lleva_implementaci_n_o_proyecto__c == 'Si';
+        Boolean ganada = o != null && o.StageName == 'Ganado';
+        Boolean confirma = o != null && o.Confirma_Implementacion_Sin_Productos__c == true;
+        Boolean antes = r.CreatedDate != null && r.CreatedDate.date() < LIBERACION_VALIDACIONES;
+        Boolean conResponsable = String.isNotBlank(r.Responsable_de_la_Implementaci_n__c);
+        List<String> d = clasificarMalCreada(casillaSi, ganada, confirma, tieneProducto, antes, conResponsable);
+        if (d == null) return null;
+        MalCreada m = new MalCreada();
+        m.id = r.Id;
+        m.nombre = r.Name;
+        m.cuentaId = r.Cuenta_Comercial__c;
+        m.cuenta = r.Nombre_Comercial_de_la_Cuenta__c != null ? r.Nombre_Comercial_de_la_Cuenta__c : r.Cuenta_Comercial__r?.Name;
+        m.tipo = r.Tipo_de_Ejecucion__c;
+        m.oportunidadId = r.Oportunidad__c;
+        m.oportunidad = o?.Name;
+        m.propietarioOportunidad = o?.Owner?.Name;
+        m.etapaOportunidad = o?.StageName;
+        m.cierreOportunidad = o?.CloseDate;
+        m.casilla = o?.Lleva_implementaci_n_o_proyecto__c;
+        m.confirmaSinProductos = confirma;
+        m.tieneProducto = tieneProducto == true;
+        m.responsable = conResponsable ? r.Responsable_de_la_Implementaci_n__c : null;
+        m.sinResponsable = !conResponsable;
+        m.etapa = r.Etapa_del_Proyecto__c;
+        m.cancelada = r.Implementaci_n_Cancelada__c == true;
+        m.creado = r.CreatedDate;
+        m.creadaPor = r.CreatedBy?.Name;
+        m.antesDeLiberacion = antes;
+        m.categoria = d[0];
+        m.codigo = d[1];
+        m.diagnostico = d[2];
+        return m;
+    }
+
+    /**
+     * Misma jerarquía de diagnósticos que los reportes (el primero que aplica). Devuelve [categoría, código, texto] o null si el
+     * módulo cumple. Los códigos son los de los reportes (el 2 es de capacitaciones, por la cancelación).
+     */
+    @TestVisible
+    static List<String> clasificarMalCreada(Boolean casillaSi, Boolean ganada, Boolean confirma, Boolean tieneProducto,
+        Boolean antes, Boolean conResponsable) {
+        if (tieneProducto != true) {
+            if (!casillaSi) return new List<String>{ SIN_PRODUCTO, '1', 'Casilla no marcada en la oportunidad: validar con el asesor y eliminar el módulo si no aplica' };
+            if (antes) return new List<String>{ SIN_PRODUCTO, '3', 'Anterior a la liberación (se creó sin validar productos): revisar con el equipo antes de eliminar' };
+            if (!ganada) return new List<String>{ SIN_PRODUCTO, '4', 'La oportunidad aún no está ganada: revisar si el módulo debe existir' };
+            if (!conResponsable) return new List<String>{ SIN_PRODUCTO, '5', 'Sin responsable ni producto de implementación o proyecto: corregir la orden de venta o eliminar el módulo. Si Confirma sin productos es verdadero, validar con el asesor' };
+            return new List<String>{ SIN_PRODUCTO, '6', 'Ya tiene responsable pero sin producto de implementación o proyecto: corregir la orden de venta (si Confirma sin productos es verdadero, validar con el asesor)' };
+        }
+        if (!conResponsable) {
+            if (!casillaSi) return new List<String>{ SIN_RESPONSABLE, '1', 'Tiene producto correcto pero la casilla no está marcada: validar con el asesor antes de asignar' };
+            if (!ganada) return new List<String>{ SIN_RESPONSABLE, '3', 'La oportunidad aún no está ganada: asignar responsable cuando se gane' };
+            return new List<String>{ SIN_RESPONSABLE, '4', 'Asignar responsable (producto y casilla correctos)' };
+        }
+        return null;
+    }
+
+    /** Una implementación o proyecto que no cumple las reglas de los reportes de depuración, con su diagnóstico. */
+    public class MalCreada {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String nombre;
+        @AuraEnabled public Id cuentaId;
+        @AuraEnabled public String cuenta;
+        @AuraEnabled public String tipo;
+        @AuraEnabled public Id oportunidadId;
+        @AuraEnabled public String oportunidad;
+        @AuraEnabled public String propietarioOportunidad;
+        @AuraEnabled public String etapaOportunidad;
+        @AuraEnabled public Date cierreOportunidad;
+        @AuraEnabled public String casilla;
+        @AuraEnabled public Boolean confirmaSinProductos;
+        @AuraEnabled public Boolean tieneProducto;
+        @AuraEnabled public String responsable;
+        // true también cuando el módulo no tiene producto correcto: los dos problemas a la vez
+        @AuraEnabled public Boolean sinResponsable;
+        @AuraEnabled public String etapa;
+        @AuraEnabled public Boolean cancelada;
+        @AuraEnabled public Datetime creado;
+        @AuraEnabled public String creadaPor;
+        @AuraEnabled public Boolean antesDeLiberacion;
+        // SIN_PRODUCTO o SIN_RESPONSABLE
+        @AuraEnabled public String categoria;
+        @AuraEnabled public String codigo;
+        @AuraEnabled public String diagnostico;
     }
 }
