@@ -196,7 +196,7 @@ public with sharing class ReportesImplementacionesController {
 
     static final List<String> COLUMNAS_ENCUESTAS = new List<String>{
         'ID Implementación|texto', 'Nombre comercial de la cuenta|texto', 'Implementación: Nombre de la Implementación|texto',
-        'Responsable de la Implementación|texto', 'Solución Adquirida|texto', 'Encuesta|texto', 'Especialista|texto',
+        'Responsable de la Implementación|texto', 'Solución Adquirida|texto', 'Encuesta|texto', 'Destinatario|texto', 'Toque|numero', 'Especialista|texto',
         'Estado de la encuesta|texto', 'Estatus detallado|texto', 'Fecha de envío|fecha', 'Fecha de respuesta|fecha',
         'Calificación|numero', 'Promedio de calificación|numero'
     };
@@ -209,7 +209,7 @@ public with sharing class ReportesImplementacionesController {
     }
 
     /**
-     * Encuestas de satisfacción (Encuesta__c) de los registros de esta página, una fila por encuesta con el ID de su registro y
+     * Encuestas de satisfacción (Encuesta__c) de los registros de esta página, una fila por encuesta (cada toque es una) con el ID de su registro y
      * el promedio de las contestadas. Los registros sin encuestas no salen en esta hoja.
      */
     static Hoja armarEncuestas(List<Delivery_y_Desarrollo__c> registros) {
@@ -225,7 +225,7 @@ public with sharing class ReportesImplementacionesController {
         if (ids.isEmpty()) return h;
         Map<Id, List<Encuesta__c>> porRegistro = new Map<Id, List<Encuesta__c>>();
         for (Encuesta__c e : [
-            SELECT Implementacion__c, Definicion__c, Especialista__c, Estatus__c, Estatus_Efectivo__c, Fecha_Envio__c, Fecha_Respuesta__c, Puntaje__c
+            SELECT Implementacion__c, Definicion__c, Correo_Destinatario__c, Es_Adicional__c, Numero_Toque__c, Estatus__c, Estatus_Efectivo__c, Fecha_Envio__c, Fecha_Respuesta__c, Puntaje__c
             FROM Encuesta__c WHERE Implementacion__c IN :ids WITH USER_MODE ORDER BY CreatedDate ASC, Id ASC
         ]) {
             if (!porRegistro.containsKey(e.Implementacion__c)) porRegistro.put(e.Implementacion__c, new List<Encuesta__c>());
@@ -240,7 +240,7 @@ public with sharing class ReportesImplementacionesController {
                 if (e.Estatus__c == 'Contestada' && e.Puntaje__c != null) { suma += e.Puntaje__c; n++; }
             }
             Object promedio = n == 0 ? '' : (Object) (suma / n).setScale(2);
-            for (Encuesta__c e : suyas) {
+            for (Encuesta__c e : porToques(suyas)) {
                 h.filas.add(new List<Object>{
                     String.valueOf(r.Id).left(15),
                     r.Nombre_Comercial_de_la_Cuenta__c == null ? '' : (Object) r.Nombre_Comercial_de_la_Cuenta__c,
@@ -248,7 +248,10 @@ public with sharing class ReportesImplementacionesController {
                     r.Responsable_de_la_Implementaci_n__c == null ? '' : (Object) r.Responsable_de_la_Implementaci_n__c,
                     r.Soluci_n_adquirida__c == null ? '' : (Object) r.Soluci_n_adquirida__c,
                     e.Definicion__c == null ? '' : (Object) e.Definicion__c,
-                    e.Especialista__c == null ? '' : (Object) e.Especialista__c,
+                    e.Correo_Destinatario__c == null ? '' : (Object) e.Correo_Destinatario__c,
+                    e.Numero_Toque__c == null ? '' : (Object) e.Numero_Toque__c.intValue(),
+                    // Especialista: el responsable actual del registro (la copia de la encuesta no se actualiza)
+                    r.Responsable_de_la_Implementaci_n__c == null ? '' : (Object) r.Responsable_de_la_Implementaci_n__c,
                     estadoEncuesta(e.Estatus__c),
                     e.Estatus_Efectivo__c == null ? '' : (Object) e.Estatus_Efectivo__c,
                     e.Fecha_Envio__c == null ? '' : (Object) e.Fecha_Envio__c.format('yyyy-MM-dd', ZONA),
@@ -259,6 +262,22 @@ public with sharing class ReportesImplementacionesController {
             }
         }
         return h;
+    }
+
+    /**
+     * Junta los toques de una misma persona y encuesta (el contacto del registro, o cada asistente adicional por su correo)
+     * y los deja en orden de toque. Las encuestas llegan por fecha de creación.
+     */
+    static List<Encuesta__c> porToques(List<Encuesta__c> encuestas) {
+        Map<String, List<Encuesta__c>> grupos = new Map<String, List<Encuesta__c>>();
+        for (Encuesta__c e : encuestas) {
+            String llave = e.Definicion__c + '|' + (e.Es_Adicional__c ? e.Correo_Destinatario__c : '');
+            if (!grupos.containsKey(llave)) grupos.put(llave, new List<Encuesta__c>());
+            grupos.get(llave).add(e);
+        }
+        List<Encuesta__c> ordenadas = new List<Encuesta__c>();
+        for (List<Encuesta__c> grupo : grupos.values()) ordenadas.addAll(grupo);
+        return ordenadas;
     }
 
     static Object valor(Delivery_y_Desarrollo__c r, Col col) {

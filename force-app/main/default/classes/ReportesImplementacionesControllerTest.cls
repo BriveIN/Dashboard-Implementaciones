@@ -185,6 +185,7 @@ private class ReportesImplementacionesControllerTest {
         Integer nContestadas = 0;
         Integer nNo = 0;
         for (List<Object> fila : h.filas) {
+            System.assertEquals(fila[columna(h, 'Responsable de la Implementación')], fila[columna(h, 'Especialista')], 'el especialista sale del registro, no de la copia de la encuesta');
             System.assertEquals(h.columnas.size(), fila.size());
             for (Object celda : fila) System.assertNotEquals(null, celda);
             System.assertEquals(8, fila[promedio], 'promedio de las dos contestadas (9 y 7)');
@@ -201,6 +202,25 @@ private class ReportesImplementacionesControllerTest {
         System.assertEquals('No contestada', hp.filas[0][columna(hp, 'Estado de la encuesta')]);
         System.assertEquals('', hp.filas[0][columna(hp, 'Promedio de calificación')]);
         System.assertEquals('No contestada', ReportesImplementacionesController.estadoEncuesta('Expirada'));
+    }
+
+    @IsTest
+    static void la_hoja_de_encuestas_junta_los_toques_de_cada_persona_en_orden() {
+        Delivery_y_Desarrollo__c a = [SELECT Id FROM Delivery_y_Desarrollo__c WHERE CreatedDate = :Datetime.newInstanceGmt(2026, 7, 10, 18, 0, 0)];
+        List<Encuesta__c> encuestas = new List<Encuesta__c>();
+        // se insertan intercalados, como los crea el envío diario: contacto y adicional, toque 1 y luego los siguientes
+        for (String dato : new List<String>{ 'c|1|Reemplazada', 'x|1|Reemplazada', 'c|2|Reemplazada', 'x|2|Contestada', 'c|3|Contestada' }) {
+            List<String> p = dato.split('\\|');
+            encuestas.add(new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Es_Adicional__c = p[0] == 'x',
+                Correo_Destinatario__c = p[0] + '@example.com', Numero_Toque__c = Integer.valueOf(p[1]), Estatus__c = p[2]));
+        }
+        insert encuestas;
+        ReportesImplementacionesController.Hoja h = ReportesImplementacionesController.getReporteImplementaciones(q3()).hojas[1];
+        List<String> filas = new List<String>();
+        for (List<Object> f : h.filas) {
+            filas.add(String.valueOf(f[columna(h, 'Destinatario')]).left(1) + '|' + f[columna(h, 'Toque')] + '|' + f[columna(h, 'Estado de la encuesta')]);
+        }
+        System.assertEquals(new List<String>{ 'c|1|Reemplazada', 'c|2|Reemplazada', 'c|3|Contestada', 'x|1|Reemplazada', 'x|2|Contestada' }, filas);
     }
 
     @IsTest

@@ -28,16 +28,22 @@ const HOJAS = {
     }
   }
 };
-// Hoja "Encuestas" (igual en los dos reportes): ID, cuenta, nombre, responsable, solución, encuesta, especialista, estado, estatus, envío, respuesta, calificación, promedio
-const HOJA_ENCUESTAS = { altoEncabezado: 43.2, anchos: [18, 30, 46, 28, 31, 28, 28, 20, 18, 16, 16, 13, 16] };
+// Hoja "Encuestas" (igual en los dos reportes): ID, cuenta, nombre, responsable, solución, encuesta, destinatario, toque, especialista, estado, estatus, envío, respuesta, calificación, promedio
+const HOJA_ENCUESTAS = { altoEncabezado: 43.2, anchos: [18, 30, 46, 28, 31, 28, 34, 9, 28, 20, 18, 16, 16, 13, 16] };
 
-// Una fila abre un registro nuevo si cambia el ID (hoja de encuestas); en las demás hojas cada fila es un registro
+// En la hoja de encuestas un grupo son los toques de una persona: se abre otro si cambia el ID o la encuesta, o si el número
+// de toque no avanza (empieza otra persona). En las demás hojas cada fila es un grupo.
 function abreGrupo(hoja) {
-  const id = hoja.columnas.findIndex((c) => c.encabezado === "ID Implementación");
-  return (fila, i) => id < 0 || i === 0 || fila[id] !== hoja.filas[i - 1][id];
+  const columna = (nombre) => hoja.columnas.findIndex((c) => c.encabezado === nombre);
+  const [id, encuesta, toque] = ["ID Implementación", "Encuesta", "Toque"].map(columna);
+  return (fila, i) => {
+    if (id < 0 || i === 0) return true;
+    const previa = hoja.filas[i - 1];
+    return fila[id] !== previa[id] || fila[encuesta] !== previa[encuesta] || !(fila[toque] > previa[toque]);
+  };
 }
 
-// Bandas: cada registro alterna blanco / gris (la primera, blanca)
+// Bandas: cada grupo alterna blanco / gris (la primera, blanca)
 function bandasDe(hoja) {
   const abre = abreGrupo(hoja);
   let gris = true;
