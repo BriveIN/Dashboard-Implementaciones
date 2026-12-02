@@ -797,7 +797,7 @@ function hojaTablaXml(hoja, seleccionada) {
     const ultima = letra(columnas.length);
     const total = filas.length + 1;
     const partes = [
-        `${CABECERA_XML}<worksheet xmlns="${NS_MAIN}"><dimension ref="A1:${ultima}${total}"/>`,
+        `${CABECERA_XML}<worksheet xmlns="${NS_MAIN}">${hoja.color ? `<sheetPr><tabColor rgb="${hoja.color}"/></sheetPr>` : ''}<dimension ref="A1:${ultima}${total}"/>`,
         `<sheetViews><sheetView showGridLines="0" ${seleccionada ? 'tabSelected="1" ' : ''}workbookViewId="0"/></sheetViews>`,
         '<sheetFormatPr baseColWidth="10" defaultRowHeight="14.4"/>',
         `<cols>${columnas.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${(hoja.anchos && hoja.anchos[i]) || anchoColumna(c, i, filas)}" customWidth="1"/>`).join('')}</cols>`,
@@ -836,7 +836,7 @@ function hojaTablaXml(hoja, seleccionada) {
  * números como número y anchos de columna legibles.
  *   hojas = [{ nombre, columnas: [{ encabezado, tipo: 'texto'|'fecha'|'numero'|'porcentaje' }],
  *              filas: [[valor, ...]],     // fecha = 'AAAA-MM-DD'; vacío = null
- *              anchos?: [ancho por columna], altoEncabezado?: puntos, relleno?: encabezado con relleno verde claro }]
+ *              anchos?: [ancho por columna], altoEncabezado?: puntos, relleno?: encabezado con relleno verde claro, color?: color de la pestaña 'AARRGGBB' }]
  * Devuelve Uint8Array con el archivo.
  */
 export function generarXlsxTabla(hojas) {

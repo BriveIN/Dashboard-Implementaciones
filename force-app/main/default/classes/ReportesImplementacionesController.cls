@@ -1,8 +1,8 @@
 /**
  * Reportes en Excel del panel de implementaciones (LWC implementacionesDescargaV2). Solo lectura.
  *
- *   getReporteImplementaciones  -> Reporte 1: Tipo de Ejecución = Implementación; hoja "Por fecha creación"
- *   getReporteProyectos         -> Reporte 2: Tipo de Ejecución = Proyecto; hoja "Fecha de creación"
+ *   getReporteImplementaciones  -> Reporte 1: Tipo de Ejecución = Implementación; hojas por área
+ *   getReporteProyectos         -> Reporte 2: Tipo de Ejecución = Proyecto; hojas por área
  *
  * El rango de fechas (inclusivo) se aplica SIEMPRE a la fecha de fin, la misma regla del panel (ImplementacionesPanelV2Controller.fechaFin):
  * Fecha_Fin_de_Implementaci_n__c y, si falta en un registro ya finalizado, el día en que se marcó finalizado. Lo que no tiene
@@ -11,13 +11,14 @@
  * Una consulta por reporte (sin SOQL en ciclos): para soportar miles de filas sin pasar el límite de memoria y de respuesta,
  * primero se calcula qué registros caen en el rango y después la consulta se pagina por llave (CreatedDate, Id) y el componente pide la siguiente página con el cursor que recibe.
  *
- * Cada reporte lleva una segunda hoja, "Encuestas": las encuestas de satisfacción (Encuesta__c) de esos registros, con su estado y
+ * Cada reporte se separa por área (A&S, DO y Otras) y lleva una hoja de encuestas por área: las encuestas de satisfacción (Encuesta__c) de esos registros, con su estado y
  * calificación (lo no contestado sale "No contestada") y el promedio de las contestadas por registro.
  *
  * with sharing + WITH USER_MODE: cada usuario exporta solo lo que ya tiene permitido ver.
  */
 public with sharing class ReportesImplementacionesController {
 
+    static final List<String> AREAS = new List<String>{ 'A&S', 'DO', 'Otras' };
     static final String ZONA = 'America/Mexico_City';
     static final String TIPO_IMPLEMENTACION = 'Implementación';
     static final String TIPO_PROYECTO = 'Proyecto';
@@ -135,13 +136,13 @@ public with sharing class ReportesImplementacionesController {
 
     public static Reporte getReporteImplementaciones(Filtros filtros) {
         return generar(filtros, TIPO_IMPLEMENTACION, 'implementaciones', new List<DefHoja>{
-            new DefHoja('Por fecha creación', columnasPrincipal('Encuesta de Satisfacción Enviada'))
+            new DefHoja('A&S', columnasPrincipal('Encuesta de Satisfacción Enviada'))
         });
     }
 
     public static Reporte getReporteProyectos(Filtros filtros) {
         return generar(filtros, TIPO_PROYECTO, 'proyectos', new List<DefHoja>{
-            new DefHoja('Fecha de creación', columnasPrincipal('Encuesta de Satisfacción enviada'))
+            new DefHoja('A&S', columnasPrincipal('Encuesta de Satisfacción enviada'))
         });
     }
 
@@ -165,14 +166,31 @@ public with sharing class ReportesImplementacionesController {
                 salida.cursorFecha = ultimo.CreatedDate.formatGmt('yyyy-MM-dd HH:mm:ss');
                 salida.cursorId = ultimo.Id;
             }
-            for (DefHoja d : hojas) salida.hojas.add(armarHoja(d, registros));
-            salida.hojas.add(armarEncuestas(registros));
+            // siempre salen las seis hojas (las páginas se juntan por posición); el componente quita las de "Otras" si quedan vacías
+            Map<String, List<Delivery_y_Desarrollo__c>> porArea = new Map<String, List<Delivery_y_Desarrollo__c>>();
+            for (String area : AREAS) porArea.put(area, new List<Delivery_y_Desarrollo__c>());
+            for (Delivery_y_Desarrollo__c r : registros) porArea.get(areaDe(r.Soluci_n_adquirida__c)).add(r);
+            for (String area : AREAS) salida.hojas.add(armarHoja(new DefHoja(area, hojas[0].columnas), porArea.get(area)));
+            for (String area : AREAS) {
+                Hoja encuestas = armarEncuestas(porArea.get(area));
+                encuestas.nombre = HOJA_ENCUESTAS + ' ' + area;
+                salida.hojas.add(encuestas);
+            }
             return salida;
         } catch (Exception e) {
             AuraHandledException ex = new AuraHandledException(e.getMessage());
             ex.setMessage('No se pudo generar el reporte: ' + e.getMessage());
             throw ex;
         }
+    }
+
+    /** Área según la solución: Atracción y Selección (A&S), Desarrollo Organizacional (DO); lo demás, "Otras" (nada se pierde). */
+    @TestVisible static String areaDe(String solucion) {
+        String s = solucion == null ? '' : solucion.toLowerCase();
+        // "contiene" y no "empieza con": aquí existe "Nuevo Evaluatest"
+        if (s.startsWith('entorno') || s.startsWith('exprésate')) return 'DO';
+        if (s.contains('evaluatest') || s.startsWith('evou') || s.startsWith('etegrity')) return 'A&S';
+        return 'Otras';
     }
 
     static Hoja armarHoja(DefHoja d, List<Delivery_y_Desarrollo__c> registros) {

@@ -108,10 +108,11 @@ private class ReportesImplementacionesControllerTest {
     static void implementaciones_trae_una_hoja_con_los_encabezados_de_la_especificacion() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(q3());
         System.assertEquals('Reporte_implementaciones_2026-07-01_a_2026-09-30.xlsx', r.archivo);
-        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
-        System.assertEquals('Por fecha creación', r.hojas[0].nombre);
+        System.assertEquals(6, r.hojas.size(), 'A&S, DO, Otras y sus encuestas');
+        System.assertEquals('A&S', r.hojas[0].nombre);
+        System.assertEquals('DO', r.hojas[1].nombre);
 
-        List<String> principal = encabezados(r.hojas[0]);
+        List<String> principal = encabezados(principal(r));
         System.assertEquals(22, principal.size());
         System.assertEquals('Implementación: Id.', principal[0]);
         System.assertEquals('Responsable de la Implementación', principal[4], 'los datos de identificación van primero');
@@ -124,7 +125,7 @@ private class ReportesImplementacionesControllerTest {
         System.assertEquals('Encuesta de Satisfacción Enviada', principal[19]);
         System.assertEquals('Comentarios Sesión final', principal[21]);
         // la fecha fin del registro A (Fecha_Fin_de_Implementaci_n__c = 12-jul-2026) sale en su fila
-        System.assertEquals('2026-07-12', r.hojas[0].filas[0][10]);
+        System.assertEquals('2026-07-12', principal(r).filas[0][10]);
 
     }
 
@@ -133,24 +134,24 @@ private class ReportesImplementacionesControllerTest {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(q3());
         String a = id15(CUENTA, 'Implementación', Datetime.newInstanceGmt(2026, 7, 10, 18, 0, 0));
         String b = id15(CUENTA, 'Implementación', Datetime.newInstanceGmt(2026, 10, 1, 5, 30, 0));
-        System.assertEquals(new List<String>{ a, b }, ids(r.hojas[0]), 'A y B, por fecha de finalización ascendente; sin C (termina 1-oct), F (sin fecha de fin), proyecto ni pruebas');
+        System.assertEquals(new List<String>{ a, b }, ids(principal(r)), 'A y B, por fecha de finalización ascendente; sin C (termina 1-oct), F (sin fecha de fin), proyecto ni pruebas');
         System.assertEquals(2, r.registros);
         System.assertEquals(false, r.hayMas);
         System.assertEquals(15, a.length());
 
-        Integer creacion = columna(r.hojas[0], 'Implementación: Fecha de creación');
-        System.assertEquals('2026-07-10', r.hojas[0].filas[0][creacion]);
-        System.assertEquals('2026-09-30', r.hojas[0].filas[1][creacion], 'la fecha de creación se muestra en hora de México, no en GMT');
+        Integer creacion = columna(principal(r), 'Implementación: Fecha de creación');
+        System.assertEquals('2026-07-10', principal(r).filas[0][creacion]);
+        System.assertEquals('2026-09-30', principal(r).filas[1][creacion], 'la fecha de creación se muestra en hora de México, no en GMT');
         // el rango no mira la creación: A (creada en julio) sale en un rango que solo contiene su fecha de fin
         ReportesImplementacionesController.Filtros solo = new ReportesImplementacionesController.Filtros();
         solo.desde = '2026-07-12';
         solo.hasta = '2026-07-12';
-        System.assertEquals(new List<String>{ a }, ids(ReportesImplementacionesController.getReporteImplementaciones(solo).hojas[0]));
+        System.assertEquals(new List<String>{ a }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(solo))));
     }
 
     @IsTest
     static void convierte_booleanos_numeros_fechas_y_multiseleccion() {
-        ReportesImplementacionesController.Hoja h = ReportesImplementacionesController.getReporteImplementaciones(q3()).hojas[0];
+        ReportesImplementacionesController.Hoja h = principal(ReportesImplementacionesController.getReporteImplementaciones(q3()));
         List<Object> fila = h.filas[0];
         System.assertEquals('Sí', fila[columna(h, 'Acta de entrega firmada cliente')]);
         System.assertEquals('No', h.filas[1][columna(h, 'Acta de entrega firmada cliente')]);
@@ -178,8 +179,8 @@ private class ReportesImplementacionesControllerTest {
             new Encuesta__c(Implementacion__c = a.Id, Definicion__c = 'Satisfacción Implementación', Estatus__c = 'Reemplazada'),
             new Encuesta__c(Implementacion__c = proyecto.Id, Definicion__c = 'Satisfacción Proyecto', Estatus__c = 'Pendiente')
         };
-        ReportesImplementacionesController.Hoja h = ReportesImplementacionesController.getReporteImplementaciones(q3()).hojas[1];
-        System.assertEquals('Encuestas', h.nombre);
+        ReportesImplementacionesController.Hoja h = encuestas(ReportesImplementacionesController.getReporteImplementaciones(q3()));
+        System.assertEquals('Encuestas A&S', h.nombre);
         System.assertEquals(4, h.filas.size(), 'solo las de las implementaciones del reporte');
         Integer promedio = columna(h, 'Promedio de calificación');
         Integer nContestadas = 0;
@@ -197,7 +198,7 @@ private class ReportesImplementacionesControllerTest {
         System.assertEquals(2, nContestadas);
         System.assertEquals(1, nNo);
         // el proyecto sale en el reporte de proyectos, como No contestada y sin promedio
-        ReportesImplementacionesController.Hoja hp = ReportesImplementacionesController.getReporteProyectos(q3()).hojas[1];
+        ReportesImplementacionesController.Hoja hp = encuestas(ReportesImplementacionesController.getReporteProyectos(q3()));
         System.assertEquals(1, hp.filas.size());
         System.assertEquals('No contestada', hp.filas[0][columna(hp, 'Estado de la encuesta')]);
         System.assertEquals('', hp.filas[0][columna(hp, 'Promedio de calificación')]);
@@ -215,7 +216,7 @@ private class ReportesImplementacionesControllerTest {
                 Correo_Destinatario__c = p[0] + '@example.com', Numero_Toque__c = Integer.valueOf(p[1]), Estatus__c = p[2]));
         }
         insert encuestas;
-        ReportesImplementacionesController.Hoja h = ReportesImplementacionesController.getReporteImplementaciones(q3()).hojas[1];
+        ReportesImplementacionesController.Hoja h = encuestas(ReportesImplementacionesController.getReporteImplementaciones(q3()));
         List<String> filas = new List<String>();
         for (List<Object> f : h.filas) {
             filas.add(String.valueOf(f[columna(h, 'Destinatario')]).left(1) + '|' + f[columna(h, 'Toque')] + '|' + f[columna(h, 'Estado de la encuesta')]);
@@ -227,22 +228,22 @@ private class ReportesImplementacionesControllerTest {
     static void proyectos_trae_solo_proyectos_en_una_hoja() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteProyectos(q3());
         System.assertEquals('Reporte_proyectos_2026-07-01_a_2026-09-30.xlsx', r.archivo);
-        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
-        System.assertEquals('Fecha de creación', r.hojas[0].nombre);
-        List<String> e = encabezados(r.hojas[0]);
+        System.assertEquals(6, r.hojas.size(), 'A&S, DO, Otras y sus encuestas');
+        System.assertEquals('A&S', r.hojas[0].nombre);
+        List<String> e = encabezados(principal(r));
         System.assertEquals(22, e.size());
         System.assertEquals('Fecha estimada fin implementación/proyecto', e[9]);
         System.assertEquals('Fecha fin', e[10]);
         System.assertEquals('Encuesta de Satisfacción enviada', e[19]);
-        System.assertEquals(new List<String>{ id15(CUENTA, 'Proyecto', Datetime.newInstanceGmt(2026, 8, 15, 18, 0, 0)) }, ids(r.hojas[0]));
+        System.assertEquals(new List<String>{ id15(CUENTA, 'Proyecto', Datetime.newInstanceGmt(2026, 8, 15, 18, 0, 0)) }, ids(principal(r)));
     }
 
     @IsTest
     static void la_cuenta_de_pruebas_solo_entra_si_el_panel_la_muestra() {
         ReportesImplementacionesController.Filtros f = q3();
-        System.assertEquals(2, ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0].filas.size());
+        System.assertEquals(2, principal(ReportesImplementacionesController.getReporteImplementaciones(f)).filas.size());
         f.incluirPruebas = true;
-        List<String> con = ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]);
+        List<String> con = ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f)));
         System.assertEquals(3, con.size());
         System.assert(con.contains(id15(PATITO, 'Implementación', Datetime.newInstanceGmt(2026, 8, 1, 18, 0, 0))));
     }
@@ -254,40 +255,40 @@ private class ReportesImplementacionesControllerTest {
 
         ReportesImplementacionesController.Filtros f = q3();
         f.etapa = 'noIniciada';
-        System.assertEquals(new List<String>{ b }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]));
+        System.assertEquals(new List<String>{ b }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))));
 
         f = q3();
         f.etapa = 'kickoff';
-        System.assertEquals(new List<String>{ a }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]));
+        System.assertEquals(new List<String>{ a }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))));
 
         f = q3();
         f.cuenta = CUENTA;
-        System.assertEquals(2, ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0].filas.size());
+        System.assertEquals(2, principal(ReportesImplementacionesController.getReporteImplementaciones(f)).filas.size());
         f.cuenta = 'Otra cuenta';
-        System.assertEquals(0, ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0].filas.size());
+        System.assertEquals(0, principal(ReportesImplementacionesController.getReporteImplementaciones(f)).filas.size());
 
         f = q3();
         f.solucion = 'Evaluatest';
-        System.assertEquals(new List<String>{ a }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]));
+        System.assertEquals(new List<String>{ a }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))));
 
         f = q3();
         f.responsable = ReportesImplementacionesController.SIN_RESPONSABLE;
-        System.assertEquals(new List<String>{ b }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]));
+        System.assertEquals(new List<String>{ b }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))));
         f.responsable = primerValor(Delivery_y_Desarrollo__c.Responsable_de_la_Implementaci_n__c.getDescribe(), 0);
-        System.assertEquals(new List<String>{ a }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]));
+        System.assertEquals(new List<String>{ a }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))));
 
         f = q3();
         f.asociado = primerValor(Delivery_y_Desarrollo__c.Consultor_Asociado__c.getDescribe(), 0);
         // los flows de la org pueden asignar consultores a otros registros: basta con que el filtro incluya al que lo tiene
-        System.assert(ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]).contains(a));
+        System.assert(ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))).contains(a));
         f.asociado = 'Consultor que no existe';
-        System.assertEquals(0, ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0].filas.size());
+        System.assertEquals(0, principal(ReportesImplementacionesController.getReporteImplementaciones(f)).filas.size());
 
         f = q3();
         f.ids = new List<String>{ a, 'no es un id' };
-        System.assertEquals(new List<String>{ a }, ids(ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0]), 'los Ids de 15 caracteres también sirven');
+        System.assertEquals(new List<String>{ a }, ids(principal(ReportesImplementacionesController.getReporteImplementaciones(f))), 'los Ids de 15 caracteres también sirven');
         f.ids = new List<String>();
-        System.assertEquals(0, ReportesImplementacionesController.getReporteImplementaciones(f).hojas[0].filas.size(), 'una lista vacía no deja pasar nada');
+        System.assertEquals(0, principal(ReportesImplementacionesController.getReporteImplementaciones(f)).filas.size(), 'una lista vacía no deja pasar nada');
     }
 
     @IsTest
@@ -296,7 +297,7 @@ private class ReportesImplementacionesControllerTest {
         f.mes = '2026-07';
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(f);
         System.assertEquals('Reporte_implementaciones_2026-07-01_a_2026-07-31.xlsx', r.archivo);
-        System.assertEquals(1, r.hojas[0].filas.size());
+        System.assertEquals(1, principal(r).filas.size());
         // con rango dentro del mes, manda la intersección
         f.desde = '2026-07-15';
         System.assertEquals('Reporte_implementaciones_2026-07-15_a_2026-07-31.xlsx', ReportesImplementacionesController.getReporteImplementaciones(f).archivo);
@@ -308,7 +309,7 @@ private class ReportesImplementacionesControllerTest {
         ReportesImplementacionesController.Filtros f = q3();
         ReportesImplementacionesController.Reporte primera = ReportesImplementacionesController.getReporteImplementaciones(f);
         System.assertEquals(true, primera.hayMas);
-        System.assertEquals(1, primera.hojas[0].filas.size());
+        System.assertEquals(1, principal(primera).filas.size());
         System.assertNotEquals(null, primera.cursorFecha);
 
         f.cursorFecha = primera.cursorFecha;
@@ -316,8 +317,8 @@ private class ReportesImplementacionesControllerTest {
         ReportesImplementacionesController.Reporte segunda = ReportesImplementacionesController.getReporteImplementaciones(f);
         System.assertEquals(false, segunda.hayMas);
         System.assertEquals(null, segunda.cursorId);
-        System.assertEquals(1, segunda.hojas[0].filas.size());
-        System.assertNotEquals(primera.hojas[0].filas[0][0], segunda.hojas[0].filas[0][0]);
+        System.assertEquals(1, principal(segunda).filas.size());
+        System.assertNotEquals(principal(primera).filas[0][0], principal(segunda).filas[0][0]);
     }
 
     @IsTest
@@ -350,7 +351,7 @@ private class ReportesImplementacionesControllerTest {
     @IsTest
     static void sin_filtros_no_falla() {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(null);
-        System.assertEquals(2, r.hojas.size(), 'la principal y Encuestas');
+        System.assertEquals(6, r.hojas.size(), 'A&S, DO, Otras y sus encuestas');
     }
 
     @IsTest
@@ -359,7 +360,7 @@ private class ReportesImplementacionesControllerTest {
         ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementacionesJson(json);
         System.assertEquals('Reporte_implementaciones_2026-07-01_a_2026-07-31.xlsx', r.archivo, 'el mes del texto se aplicó');
         System.assertEquals('Reporte_proyectos_2026-07-01_a_2026-07-31.xlsx', ReportesImplementacionesController.getReporteProyectosJson(json).archivo);
-        System.assertEquals(2, ReportesImplementacionesController.getReporteProyectosJson(null).hojas.size(), 'sin texto usa los valores por defecto');
+        System.assertEquals(6, ReportesImplementacionesController.getReporteProyectosJson(null).hojas.size(), 'sin texto usa los valores por defecto');
         try {
             ReportesImplementacionesController.getReporteImplementacionesJson('{no es json');
             System.assert(false, 'debió fallar');
@@ -397,10 +398,34 @@ private class ReportesImplementacionesControllerTest {
         Set<Id> ids = ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 11, 2), Date.newInstance(2026, 11, 2));
         System.assert(ids.contains(finalizado.Id), 'sin fecha de fin, cuenta el día en que se finalizó (hora de México: 2-nov)');
         System.assert(!ids.contains(abierto.Id), 'un registro sin finalizar y sin fecha de fin no sale');
-        System.assertEquals(1, ReportesImplementacionesController.getReporteProyectos(f).hojas[0].filas.size());
+        System.assertEquals(1, principal(ReportesImplementacionesController.getReporteProyectos(f)).filas.size());
         // con fecha de fin capturada, esa manda sobre el día en que se finalizó
         update new Delivery_y_Desarrollo__c(Id = finalizado.Id, Fecha_Fin_de_Implementaci_n__c = Date.newInstance(2026, 10, 2));
         System.assert(!ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 11, 2), Date.newInstance(2026, 11, 2)).contains(finalizado.Id));
         System.assert(ReportesImplementacionesController.idsConFinEnRango(f, 'Proyecto', Date.newInstance(2026, 10, 2), Date.newInstance(2026, 10, 2)).contains(finalizado.Id));
     }
+    // las hojas por área juntas (A&S, DO, Otras), para las pruebas que no dependen de la separación
+    static ReportesImplementacionesController.Hoja principal(ReportesImplementacionesController.Reporte r) { return juntar(r, 0); }
+    static ReportesImplementacionesController.Hoja encuestas(ReportesImplementacionesController.Reporte r) { return juntar(r, 3); }
+    static ReportesImplementacionesController.Hoja juntar(ReportesImplementacionesController.Reporte r, Integer desde) {
+        ReportesImplementacionesController.Hoja h = new ReportesImplementacionesController.Hoja();
+        h.nombre = r.hojas[desde].nombre;
+        h.columnas = r.hojas[desde].columnas;
+        for (Integer i = desde; i < desde + 3; i++) h.filas.addAll(r.hojas[i].filas);
+        return h;
+    }
+
+    @IsTest
+    static void separa_por_area_segun_la_solucion() {
+        System.assertEquals('A&S', ReportesImplementacionesController.areaDe('Nuevo Evaluatest'));
+        System.assertEquals('A&S', ReportesImplementacionesController.areaDe('Evou'));
+        System.assertEquals('DO', ReportesImplementacionesController.areaDe('Entorno+ NOM035'));
+        System.assertEquals('DO', ReportesImplementacionesController.areaDe('Exprésate24h'));
+        System.assertEquals('Otras', ReportesImplementacionesController.areaDe('Suite Brivé'));
+        System.assertEquals('Otras', ReportesImplementacionesController.areaDe(null));
+        ReportesImplementacionesController.Reporte r = ReportesImplementacionesController.getReporteImplementaciones(q3());
+        System.assertEquals(1, r.hojas[0].filas.size(), 'la de Evaluatest');
+        System.assertEquals(1, r.hojas[1].filas.size(), 'la de Entorno+');
+    }
+
 }

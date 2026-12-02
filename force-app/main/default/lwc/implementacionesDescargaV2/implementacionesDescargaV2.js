@@ -15,21 +15,17 @@ const MAX_PAGINAS = 100; // tope de seguridad: con 1,000 registros por página s
 // Presentación de cada hoja, medida de las guías en Reporte/ (anchos por columna, alto del encabezado y relleno)
 const HOJAS = {
   implementaciones: {
-    "Por fecha creación": {
-      altoEncabezado: 43.2,
-      anchos: [18, 46.22, 46.22, 19.89, 30.44, 44.55, 31.22, 31, 25.33, 25.33, 22.89, 24.11, 23.22, 46.22, 16.55, 16.66, 16.33, 17.66, 20.44, 19.78, 14.78]
-    }
+    altoEncabezado: 43.2,
+    anchos: [18, 46.22, 46.22, 19.89, 30.44, 44.55, 31.22, 31, 25.33, 25.33, 22.89, 24.11, 23.22, 46.22, 16.55, 16.66, 16.33, 17.66, 20.44, 19.78, 14.78]
   },
   proyectos: {
-    "Fecha de creación": {
-      altoEncabezado: 43.2,
-      relleno: true,
-      anchos: [18, 44.89, 46.22, 16.89, 30.44, 32.44, 31.22, 31, 25.33, 25.33, 22.89, 24.11, 23.22, 46.22, 16.55, 16.66, 18.66, 18.66, 18.66, 19.78, 14.78]
-    }
+    altoEncabezado: 43.2,
+    relleno: true,
+    anchos: [18, 44.89, 46.22, 16.89, 30.44, 32.44, 31.22, 31, 25.33, 25.33, 22.89, 24.11, 23.22, 46.22, 16.55, 16.66, 18.66, 18.66, 18.66, 19.78, 14.78]
   }
 };
 // Hoja "Encuestas" (igual en los dos reportes): ID, cuenta, nombre, responsable, solución, encuesta, destinatario, toque, especialista, estado, estatus, envío, respuesta, calificación, promedio
-const HOJA_ENCUESTAS = { altoEncabezado: 43.2, anchos: [18, 30, 46, 28, 31, 28, 34, 9, 28, 20, 18, 16, 16, 13, 16] };
+const HOJA_ENCUESTAS = { color: "FFED7D31", altoEncabezado: 43.2, anchos: [18, 30, 46, 28, 31, 28, 34, 9, 28, 20, 18, 16, 16, 13, 16] };
 
 // En la hoja de encuestas un grupo son los toques de una persona: se abre otro si cambia el ID o la encuesta, o si el número
 // de toque no avanza (empieza otra persona). En las demás hojas cada fila es un grupo.
@@ -186,7 +182,7 @@ export default class ImplementacionesDescargaV2 extends LightningElement {
         archivo = r.archivo;
         rango = `del ${fechaCorta(r.desde)} al ${fechaCorta(r.hasta)}`;
         total += r.registros;
-        if (!hojas) hojas = r.hojas.map((h) => ({ ...(h.nombre === "Encuestas" ? HOJA_ENCUESTAS : HOJAS[reporte.nombre][h.nombre] || {}), nombre: h.nombre, columnas: h.columnas, filas: [] }));
+        if (!hojas) hojas = r.hojas.map((h) => ({ ...(h.nombre.startsWith("Encuestas") ? HOJA_ENCUESTAS : { color: "FF4472C4", ...HOJAS[reporte.nombre] }), nombre: h.nombre, columnas: h.columnas, filas: [] }));
         r.hojas.forEach((h, i) => {
           h.filas.forEach((fila) => hojas[i].filas.push(fila));
         });
@@ -199,6 +195,8 @@ export default class ImplementacionesDescargaV2 extends LightningElement {
         this.avisar("error", `No hay ${reporte.nombre} con fecha de fin ${rango} con los filtros actuales. El reporte usa la fecha de fin: lo que aún no tiene fecha de fin y no está finalizado no sale.`);
         return;
       }
+      // "Otras" solo aparece si hubo soluciones que no son de A&S ni de DO
+      hojas = hojas.filter((h) => !h.nombre.endsWith("Otras") || h.filas.length);
       hojas.forEach((h) => {
         h.gris = bandasDe(h);
       });
